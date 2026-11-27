@@ -125,4 +125,22 @@
         <item>Standard</item>
     </string-array>
 
+    <!-- Live platforms (MiTao fusion, pure_live batch 1) -->
+    <string name="lp_platforms">直播平台</string>
+    <string name="lp_search_hint">搜索直播间</string>
+    <string name="lp_search">搜索</string>
+    <string name="lp_no_rooms">暂无直播间</string>
+    <string name="lp_load_failed">加载失败，点击重试</string>
+    <string name="lp_retry">重试</string>
+    <string name="lp_offline">主播未开播</string>
+    <string name="lp_quality">清晰度</string>
+    <string name="lp_line">线路</string>
+    <string name="lp_recommend">推荐</string>
+    <string name="lp_back">返回</string>
+    <string name="lp_play_pause">播放/暂停</string>
+    <string name="lp_audience">在线 %1$s</string>
+    <string name="lp_no_qualities">暂无可用清晰度</string>
+    <string name="lp_no_lines">暂无可用线路</string>
+    <string name="lp_play_failed">播放失败</string>
+
 </resources>

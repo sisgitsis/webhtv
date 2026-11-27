@@ -163,6 +163,17 @@
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_control_setting_shadow" />
 
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/livePlatforms"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:layout_marginStart="4dp"
+                android:background="@null"
+                android:contentDescription="@string/lp_platforms"
+                android:padding="11dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_lp_platforms" />
+
         </androidx.appcompat.widget.LinearLayoutCompat>
 
         <androidx.appcompat.widget.LinearLayoutCompat

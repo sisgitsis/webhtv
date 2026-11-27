@@ -69,6 +69,7 @@ import com.fongmi.android.tv.player.Source;
 import com.fongmi.android.tv.player.VideoAspectMode;
 import com.fongmi.android.tv.playback.PlaybackOrientation;
 import com.fongmi.android.tv.service.PlaybackService;
+import com.fongmi.android.tv.live.platforms.ui.LpPlatformsActivity;
 import com.fongmi.android.tv.setting.LiveEpgSetting;
 import com.fongmi.android.tv.setting.LiveSetting;
 import com.fongmi.android.tv.setting.PlayerButtonSetting;
@@ -363,6 +364,9 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         if (mBinding.liveSetting != null) {
             mBinding.liveSetting.setOnClickListener(view -> onLiveSetting());
             mBinding.liveSetting.setOnTouchListener(this::onLiveSettingTouch);
+        }
+        if (mBinding.livePlatforms != null) {
+            mBinding.livePlatforms.setOnClickListener(view -> LpPlatformsActivity.start(this));
         }
         if (mBinding.liveCurrent != null) mBinding.liveCurrent.setOnClickListener(view -> onLiveProgram());
         if (mBinding.liveProgram != null) mBinding.liveProgram.setOnClickListener(view -> onLiveProgram());
