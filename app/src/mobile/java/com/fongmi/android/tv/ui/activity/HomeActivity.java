@@ -457,8 +457,8 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         resetVodChrome();
         setNavigationVisible(true);
         mBinding.navigation.setSelectedItemId(R.id.vod);
-        VodFragment fragment = (VodFragment) mManager.getFragment(0);
-        if (fragment != null) fragment.openVodHome();
+        // Position 0 is MitaoHomeFragment now; openVodHome is VodFragment-only.
+        if (mManager.getFragment(0) instanceof VodFragment fragment) fragment.openVodHome();
     }
 
     public void openEnhanceFromVod() {
@@ -483,15 +483,14 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     @Override
     public void onWebHomeChromeChanged(String mode) {
         if (mManager == null) return;
-        VodFragment fragment = (VodFragment) mManager.getFragment(0);
-        if (fragment != null) fragment.applyWebHomeChrome(mode);
+        // WebHome chrome applies to VodFragment only; the MiTao home has none.
+        if (mManager.getFragment(0) instanceof VodFragment fragment) fragment.applyWebHomeChrome(mode);
     }
 
     @Override
     public void onWebHomeViewportChanged(WebHomeViewport viewport) {
         if (mManager == null) return;
-        VodFragment fragment = (VodFragment) mManager.getFragment(0);
-        if (fragment != null) fragment.applyWebHomeViewport(viewport);
+        if (mManager.getFragment(0) instanceof VodFragment fragment) fragment.applyWebHomeViewport(viewport);
     }
 
     @Override
