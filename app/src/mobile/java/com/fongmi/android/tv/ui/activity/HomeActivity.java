@@ -8,11 +8,13 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.OvershootInterpolator;
+import android.widget.FrameLayout;
 import android.widget.RelativeLayout;
 
 import androidx.annotation.NonNull;
@@ -66,6 +68,7 @@ import com.fongmi.android.tv.utils.FileChooser;
 import com.fongmi.android.tv.utils.MobileWindow;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
+import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.UrlUtil;
 import com.fongmi.android.tv.utils.Util;
 import com.fongmi.android.tv.web.WebHomeChromeStartup;
@@ -87,6 +90,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
 
     private FragmentStateManager mManager;
     private ActivityHomeBinding mBinding;
+    private View navPill;
     private ObjectAnimator navPillAnimator;
     private WebHomeChromeController mChrome;
     private Config mStartupConfig;
@@ -305,11 +309,9 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         if (visible) {
             params.addRule(RelativeLayout.ABOVE, R.id.navigation);
             mBinding.navigation.setVisibility(View.VISIBLE);
-            mBinding.navWrap.setVisibility(View.VISIBLE);
         } else {
             params.removeRule(RelativeLayout.ABOVE);
             mBinding.navigation.setVisibility(View.GONE);
-            mBinding.navWrap.setVisibility(View.GONE);
         }
         mBinding.container.setLayoutParams(params);
         mBinding.getRoot().requestApplyInsets();
@@ -318,10 +320,20 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     // ------------------------------------------------------------ nav pill
 
     private void setupNavPill() {
-        mBinding.navWrap.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+        // The pill is the bar's first child, behind the menu view, so the
+        // WebHomeChromeController's visibility/height/padding changes to the
+        // bar itself keep capsule, pill and items aligned by construction.
+        navPill = new View(this);
+        navPill.setBackgroundResource(R.drawable.mitao_nav_pill);
+        navPill.setClickable(false);
+        navPill.setFocusable(false);
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(0, (int) ResUtil.dp2px(48));
+        params.gravity = Gravity.CENTER_VERTICAL | Gravity.START;
+        mBinding.navigation.addView(navPill, 0, params);
+        mBinding.navigation.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
             if (right - left != oldRight - oldLeft) positionNavPill(false);
         });
-        mBinding.navWrap.post(() -> positionNavPill(false));
+        mBinding.navigation.post(() -> positionNavPill(false));
     }
 
     /** Index of a menu item among the visible items, or -1 when hidden/absent. */
@@ -344,52 +356,62 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         return count;
     }
 
-    private void positionNavPill(boolean animate) {
-        if (mBinding == null) return;
-        View wrap = mBinding.navWrap;
-        View pill = mBinding.navPill;
-        if (wrap == null || pill == null) return;
-        int width = wrap.getWidth();
+    /**
+     * Lays the pill under the nav item at {@code index}. The pill is a child
+     * of the bar, laid out from the bar's content-box start edge, so its
+     * target is purely a function of the item slot: slot width minus a 6dp
+     * inset on each side, offset by the slot position plus the inset.
+     */
+    private boolean layoutNavPill(int index) {
+        if (mBinding == null || navPill == null) return false;
         int count = visibleNavCount();
-        if (width <= 0 || count <= 0) return;
-        int itemWidth = width / count;
-        ViewGroup.LayoutParams params = pill.getLayoutParams();
-        if (params.width != itemWidth) {
-            params.width = itemWidth;
-            pill.setLayoutParams(params);
+        int contentWidth = mBinding.navigation.getWidth() - mBinding.navigation.getPaddingStart() - mBinding.navigation.getPaddingEnd();
+        if (contentWidth <= 0 || count <= 0 || index < 0) return false;
+        int itemWidth = contentWidth / count;
+        int inset = (int) ResUtil.dp2px(6);
+        ViewGroup.LayoutParams params = navPill.getLayoutParams();
+        int pillWidth = itemWidth - inset * 2;
+        if (params.width != pillWidth) {
+            params.width = pillWidth;
+            navPill.setLayoutParams(params);
         }
+        return true;
+    }
+
+    private float navPillTarget(int index) {
+        int count = visibleNavCount();
+        int contentWidth = mBinding.navigation.getWidth() - mBinding.navigation.getPaddingStart() - mBinding.navigation.getPaddingEnd();
+        int itemWidth = count <= 0 ? 0 : contentWidth / count;
+        return index * itemWidth + ResUtil.dp2px(6);
+    }
+
+    private void positionNavPill(boolean animate) {
+        if (mBinding == null || navPill == null) return;
         int index = visibleNavIndex(mBinding.navigation.getSelectedItemId());
         if (index < 0) index = 0;
-        float target = index * itemWidth;
+        if (!layoutNavPill(index)) return;
+        float target = navPillTarget(index);
         if (navPillAnimator != null) navPillAnimator.cancel();
         if (animate) {
-            navPillAnimator = ObjectAnimator.ofFloat(pill, View.TRANSLATION_X, pill.getTranslationX(), target);
+            navPillAnimator = ObjectAnimator.ofFloat(navPill, View.TRANSLATION_X, navPill.getTranslationX(), target);
             navPillAnimator.setDuration(420);
             navPillAnimator.setInterpolator(new OvershootInterpolator(0.9f));
             navPillAnimator.start();
         } else {
-            pill.setTranslationX(target);
+            navPill.setTranslationX(target);
         }
     }
 
     private void animateNavPillTo(int itemId) {
-        if (mBinding == null || mBinding.navWrap == null || mBinding.navPill == null) return;
-        if (mBinding.navWrap.getWidth() <= 0) {
+        if (mBinding == null || navPill == null) return;
+        if (mBinding.navigation.getWidth() <= 0) {
             positionNavPill(false);
             return;
         }
-        int count = visibleNavCount();
         int index = visibleNavIndex(itemId);
-        if (count <= 0 || index < 0) return;
-        int itemWidth = mBinding.navWrap.getWidth() / count;
-        View pill = mBinding.navPill;
-        ViewGroup.LayoutParams params = pill.getLayoutParams();
-        if (params.width != itemWidth) {
-            params.width = itemWidth;
-            pill.setLayoutParams(params);
-        }
+        if (index < 0 || !layoutNavPill(index)) return;
         if (navPillAnimator != null) navPillAnimator.cancel();
-        navPillAnimator = ObjectAnimator.ofFloat(pill, View.TRANSLATION_X, pill.getTranslationX(), index * itemWidth);
+        navPillAnimator = ObjectAnimator.ofFloat(navPill, View.TRANSLATION_X, navPill.getTranslationX(), navPillTarget(index));
         navPillAnimator.setDuration(420);
         navPillAnimator.setInterpolator(new OvershootInterpolator(0.9f));
         navPillAnimator.start();
@@ -488,7 +510,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         mBinding.navigation.setOnItemSelectedListener(null);
         mBinding.navigation.setSelectedItemId(itemId);
         mBinding.navigation.setOnItemSelectedListener(this);
-        if (mBinding.navWrap != null) mBinding.navWrap.post(() -> positionNavPill(false));
+        mBinding.navigation.post(() -> positionNavPill(false));
     }
 
     private boolean changeFragment(int position) {
@@ -504,9 +526,6 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
 
     private void refreshWebHomeChromeLayout() {
         if (mChrome != null) mChrome.refreshLayout();
-        // The chrome controller shows/hides the bar itself; keep the glass
-        // capsule layer behind it in sync.
-        if (mBinding != null && mBinding.navWrap != null) mBinding.navWrap.setVisibility(mBinding.navigation.getVisibility());
     }
 
     private void resetVodChrome() {
