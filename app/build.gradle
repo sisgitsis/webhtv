@@ -229,13 +229,15 @@ dependencies {
 // resources are merged, whenever they are present.
 tasks.register("mitaoAssets") {
     doLast {
-        def badge = new File(rootDir, "mitao-assets/mitao-badge.png")
+        def badge = new File(rootDir, "mitao-assets/徽章.png")
+        if (!badge.exists()) badge = new File(rootDir, "mitao-assets/mitao-badge.png")
         if (badge.exists()) {
             def dir = new File(projectDir, "src/mobile/res/drawable-nodpi")
             dir.mkdirs()
             badge.withInputStream { input -> new File(dir, "mitao_badge.png").withOutputStream { output -> output << input } }
         }
-        def icon = new File(rootDir, "mitao-assets/mitao-icon-collage2.png")
+        def icon = new File(rootDir, "mitao-assets/图标.png")
+        if (!icon.exists()) icon = new File(rootDir, "mitao-assets/mitao-icon-collage2.png")
         if (icon.exists()) {
             def dir = new File(projectDir, "src/mobile/res/drawable-xxxhdpi")
             dir.mkdirs()
