@@ -131,6 +131,7 @@ import com.fongmi.android.tv.setting.PlaybackExperimentSetting;
 import com.fongmi.android.tv.setting.PreloadSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.FlagSwitchPlaybackPolicy;
+import com.fongmi.android.tv.ui.dialog.MitaoShareDialog;
 import com.fongmi.android.tv.ui.dialog.PlayerKernelDialog;
 import com.fongmi.android.tv.ui.dialog.PlaybackSpeedDialog;
 import com.fongmi.android.tv.setting.Setting;
@@ -10260,7 +10261,9 @@ private void checkOrientation() {
 
     @Override
     public void onShare(CharSequence title) {
-        PlayerHelper.share(this, player().getUrl(), player().getHeaders(), title);
+        // MiTao design: share opens the Douyin-style share sheet with the
+        // fixed copy template, not the raw stream URL.
+        MitaoShareDialog.show(this, title == null ? "" : title.toString());
         setRedirect(true);
     }
 
