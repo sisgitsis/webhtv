@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder for the MiTao badge (red rounded rectangle, YouTube-style).
+     SplashActivity references this until the real @drawable/mitao_badge PNG
+     lands in the repo; swapping the splash layout src to mitao_badge is a
+     one-line change at that point. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="16dp" />
+    <solid android:color="#E62117" />
+</shape>

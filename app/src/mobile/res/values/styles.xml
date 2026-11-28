@@ -24,6 +24,12 @@
 
     <style name="Theme.App" parent="Theme.Base" />
 
+    <!-- MiTao bottom bar: hide the Material built-in active indicator; the
+         pill highlight comes from app:itemBackground instead. -->
+    <style name="MitaoNavActiveIndicator">
+        <item name="android:color">@android:color/transparent</item>
+    </style>
+
     <style name="Theme.Crash" parent="Theme.Base">
         <item name="android:windowDisablePreview">true</item>
         <item name="android:windowBackground">@color/grey_700</item>

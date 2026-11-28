@@ -5,9 +5,14 @@
     <string name="app_history">最近觀看</string>
 
     <!-- Nav -->
-    <string name="nav_vod">點播</string>
+    <string name="nav_vod">首頁</string>
+    <string name="nav_drama">短劇</string>
     <string name="nav_live">直播</string>
-    <string name="nav_setting">設定</string>
+    <string name="nav_setting">我的</string>
+    <string name="drama_empty_title">還沒有短劇介面</string>
+    <string name="drama_empty_hint">訂閱裡被分到短劇類的介面會顯示在這裡</string>
+    <string name="drama_switch">切換</string>
+    <string name="drama_switch_title">切換短劇介面</string>
 
     <!-- Menu -->
     <string name="menu_sync">同步</string>

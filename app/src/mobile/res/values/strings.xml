@@ -5,9 +5,14 @@
     <string name="app_history">History</string>
 
     <!-- Nav -->
-    <string name="nav_vod">Vod</string>
+    <string name="nav_vod">Home</string>
+    <string name="nav_drama">Drama</string>
     <string name="nav_live">Live</string>
-    <string name="nav_setting">Setting</string>
+    <string name="nav_setting">Me</string>
+    <string name="drama_empty_title">No drama sources yet</string>
+    <string name="drama_empty_hint">Sources classified as Drama in your subscription will show up here</string>
+    <string name="drama_switch">Switch</string>
+    <string name="drama_switch_title">Switch drama source</string>
 
     <!-- Menu -->
     <string name="menu_sync">Sync</string>

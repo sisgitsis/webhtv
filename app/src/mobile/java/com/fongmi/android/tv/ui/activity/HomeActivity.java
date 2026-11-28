@@ -52,6 +52,7 @@ import com.fongmi.android.tv.ui.fragment.SettingFragment;
 import com.fongmi.android.tv.ui.fragment.SettingPersonalFragment;
 import com.fongmi.android.tv.ui.fragment.SettingPlayerFragment;
 import com.fongmi.android.tv.ui.fragment.SettingSubtitleFragment;
+import com.fongmi.android.tv.ui.fragment.DramaFragment;
 import com.fongmi.android.tv.ui.fragment.VodFragment;
 import com.fongmi.android.tv.utils.CrashRestartMode;
 import com.fongmi.android.tv.utils.PreviousProcessCrashRecovery;
@@ -73,6 +74,8 @@ import org.greenrobot.eventbus.ThreadMode;
 public class HomeActivity extends BaseActivity implements NavigationBarView.OnItemSelectedListener, WebHomeChromeController.Host {
 
     public static final String EXTRA_NAV_POSITION = "nav_position";
+    /** Fragment position of the MiTao short-drama tab (0..9 stay as they were). */
+    public static final int POSITION_DRAMA = 10;
     private static final String STATE_RETURN_VOD_FROM_ENHANCE = "returnVodFromEnhance";
     private static final String STATE_CURRENT_POSITION = "currentPosition";
 
@@ -123,8 +126,13 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     @Override
     protected void onResume() {
         super.onResume();
-        if (mBinding.navigation.getMenu().findItem(R.id.lab).isVisible() != LabConfig.get().getNavEntry()
-                || mBinding.navigation.getMenu().findItem(R.id.following).isVisible() != FollowingSettings.isEnabled()) setNavigation();
+        // The lab/following items are no longer part of the bottom bar (MiTao
+        // 4-tab layout); both entries stay reachable from their settings
+        // pages, so only re-sync the bar if the items ever come back.
+        MenuItem lab = mBinding.navigation.getMenu().findItem(R.id.lab);
+        MenuItem following = mBinding.navigation.getMenu().findItem(R.id.following);
+        if ((lab != null && lab.isVisible() != LabConfig.get().getNavEntry())
+                || (following != null && following.isVisible() != FollowingSettings.isEnabled())) setNavigation();
         updateFollowingBadge();
     }
 
@@ -179,6 +187,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
             case 7 -> SettingTmdbFragment.newInstance();
             case 8 -> SettingAiFragment.newInstance();
             case 9 -> SettingAdFragment.newInstance();
+            case POSITION_DRAMA -> DramaFragment.newInstance();
             default -> null;
         });
         if (savedInstanceState == null) change(0);
@@ -251,11 +260,13 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     }
 
     private void setNavigation() {
+        // MiTao 4-tab bar: 首页 / 短剧 / 直播 / 我的. The lab and following
+        // items were removed from menu_nav.xml; their features remain
+        // reachable from the settings pages, so nothing is toggled here.
         mBinding.navigation.getMenu().findItem(R.id.vod).setVisible(true);
+        mBinding.navigation.getMenu().findItem(R.id.drama).setVisible(true);
         mBinding.navigation.getMenu().findItem(R.id.setting).setVisible(true);
-        mBinding.navigation.getMenu().findItem(R.id.lab).setVisible(LabConfig.get().getNavEntry());
         mBinding.navigation.getMenu().findItem(R.id.live).setVisible(LiveConfig.hasUrl());
-        mBinding.navigation.getMenu().findItem(R.id.following).setVisible(FollowingSettings.isEnabled());
         updateFollowingBadge();
         syncNavigationSelection();
     }
@@ -275,7 +286,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     public void change(int position) {
         if (position != 3) returnVodFromEnhance = false;
         setNavigationVisible(true);
-        if (position < 2) selectNavigation(position);
+        if (position < 2 || position == POSITION_DRAMA) selectNavigation(position);
         else changeFragment(position);
     }
 
@@ -319,6 +330,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         returnVodFromEnhance = false;
         setNavigationVisible(true);
         if (item.getItemId() == R.id.setting) return changeFragment(1);
+        if (item.getItemId() == R.id.drama) return changeFragment(POSITION_DRAMA);
         if (item.getItemId() == R.id.lab) {
             LabActivity.start(this);
             return false;
@@ -355,13 +367,13 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     }
 
     private void selectNavigation(int position) {
-        int itemId = position == 0 ? R.id.vod : R.id.setting;
+        int itemId = position == 0 ? R.id.vod : position == POSITION_DRAMA ? R.id.drama : R.id.setting;
         if (mBinding.navigation.getSelectedItemId() == itemId) changeFragment(position);
         else mBinding.navigation.setSelectedItemId(itemId);
     }
 
     private void syncNavigationSelection() {
-        int itemId = currentPosition == 0 ? R.id.vod : R.id.setting;
+        int itemId = currentPosition == 0 ? R.id.vod : currentPosition == POSITION_DRAMA ? R.id.drama : R.id.setting;
         if (mBinding.navigation.getSelectedItemId() == itemId) return;
         mBinding.navigation.setOnItemSelectedListener(null);
         mBinding.navigation.setSelectedItemId(itemId);
@@ -516,6 +528,8 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
             change(0);
         } else if (isSettingSubPageVisible()) {
             change(1);
+        } else if (mManager.isVisible(POSITION_DRAMA)) {
+            change(0);
         } else if (mManager.isVisible(1)) {
             change(0);
         } else if (mManager.canBack(0)) {

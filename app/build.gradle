@@ -223,3 +223,24 @@ dependencies {
     androidTestImplementation libs.androidx.test.core
     androidTestImplementation libs.androidx.test.ext.junit
 }
+
+// MiTao: brand assets uploaded to the repo-root mitao-assets/ folder are
+// copied into the mobile res tree (with resource-safe names) before
+// resources are merged, whenever they are present.
+tasks.register("mitaoAssets") {
+    doLast {
+        def badge = new File(rootDir, "mitao-assets/mitao-badge.png")
+        if (badge.exists()) {
+            def dir = new File(projectDir, "src/mobile/res/drawable-nodpi")
+            dir.mkdirs()
+            badge.withInputStream { input -> new File(dir, "mitao_badge.png").withOutputStream { output -> output << input } }
+        }
+        def icon = new File(rootDir, "mitao-assets/mitao-icon-collage2.png")
+        if (icon.exists()) {
+            def dir = new File(projectDir, "src/mobile/res/drawable-xxxhdpi")
+            dir.mkdirs()
+            icon.withInputStream { input -> new File(dir, "mitao_icon.png").withOutputStream { output -> output << input } }
+        }
+    }
+}
+preBuild.dependsOn("mitaoAssets")
