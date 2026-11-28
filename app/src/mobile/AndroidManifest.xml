@@ -156,22 +156,6 @@
             android:supportsPictureInPicture="true" />
 
         <activity
-            android:name="com.fongmi.android.tv.live.platforms.ui.LpPlatformsActivity"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout"
-            android:screenOrientation="fullUser" />
-
-        <activity
-            android:name="com.fongmi.android.tv.live.platforms.ui.LpRoomsActivity"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout"
-            android:screenOrientation="fullUser" />
-
-        <activity
-            android:name="com.fongmi.android.tv.live.platforms.ui.LpPlayerActivity"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|uiMode|orientation"
-            android:screenOrientation="fullUser"
-            android:supportsPictureInPicture="true" />
-
-        <activity
             android:name=".ui.activity.ScanActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout"
             android:screenOrientation="fullUser" />

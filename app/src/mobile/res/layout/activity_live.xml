@@ -67,64 +67,6 @@
         tools:visibility="visible">
 
         <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/livePlatformsEntry"
-            android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="12dp"
-            android:layout_marginEnd="12dp"
-            android:background="@drawable/shape_live"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="14dp"
-            android:paddingEnd="12dp">
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:layout_marginEnd="12dp"
-                android:contentDescription="@string/lp_platforms"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_lp_platforms" />
-
-            <androidx.appcompat.widget.LinearLayoutCompat
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/lp_platforms"
-                    android:textColor="@color/white"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="@string/lp_platforms_entry_sub"
-                    android:textColor="@color/white_70"
-                    android:textSize="12sp" />
-
-            </androidx.appcompat.widget.LinearLayoutCompat>
-
-            <com.google.android.material.textview.MaterialTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="›"
-                android:textColor="@color/white_70"
-                android:textSize="22sp" />
-
-        </androidx.appcompat.widget.LinearLayoutCompat>
-
-        <androidx.appcompat.widget.LinearLayoutCompat
             android:id="@+id/liveCurrent"
             android:layout_width="match_parent"
             android:layout_height="86dp"
@@ -220,17 +162,6 @@
                 android:padding="11dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_control_setting_shadow" />
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/livePlatforms"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:layout_marginStart="4dp"
-                android:background="@null"
-                android:contentDescription="@string/lp_platforms"
-                android:padding="11dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_lp_platforms" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
