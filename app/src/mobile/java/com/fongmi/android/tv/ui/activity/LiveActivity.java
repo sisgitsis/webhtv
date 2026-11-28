@@ -332,6 +332,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         mBinding.control.back.setOnClickListener(view -> onBack());
         mBinding.control.cast.setOnClickListener(view -> onCast());
         mBinding.control.info.setOnClickListener(view -> onInfo());
+        mBinding.control.keep.setOnClickListener(view -> onKeepToggle());
         mBinding.control.osdDiagnostics.setOnClickListener(view -> onPlayParams());
         mBinding.control.play.setOnClickListener(view -> checkPlay());
         mBinding.control.next.setOnClickListener(view -> nextChannel());
@@ -1261,6 +1262,22 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         }
     }
 
+    /** MiTao design: the control-bar star toggles the current channel's favorite. */
+    private void onKeepToggle() {
+        if (mChannel == null) return;
+        boolean exist = Keep.exist(mChannel.getName());
+        Notify.show(exist ? R.string.keep_del : R.string.keep_add);
+        if (exist) delKeep(mChannel);
+        else addKeep(mChannel);
+        updateKeepStar();
+    }
+
+    private void updateKeepStar() {
+        if (mBinding == null) return;
+        boolean kept = mChannel != null && Keep.exist(mChannel.getName());
+        mBinding.control.keep.setImageResource(kept ? R.drawable.ic_control_keep_on : R.drawable.ic_control_keep_off);
+    }
+
     private void addKeep(Channel item) {
         getKeep().add(item);
         Keep keep = new Keep();
@@ -1276,6 +1293,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     }
 
     private void setInfo() {
+        updateKeepStar();
         mViewModel.getEpg(mChannel);
         mBinding.widget.play.setText("");
         mBinding.widget.name.setMaxEms(48);
