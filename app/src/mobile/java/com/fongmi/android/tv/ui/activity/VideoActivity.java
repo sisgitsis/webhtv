@@ -90,8 +90,11 @@ import com.fongmi.android.tv.bean.TmdbEpisode;
 import com.fongmi.android.tv.bean.TmdbItem;
 import com.fongmi.android.tv.bean.TmdbConfig;
 import com.fongmi.android.tv.bean.TmdbSourcePayload;
+import com.fongmi.android.tv.bean.Class;
+import com.fongmi.android.tv.bean.Filter;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.databinding.ActivityVideoBinding;
+import com.fongmi.android.tv.databinding.Home2ItemVodBinding;
 import com.fongmi.android.tv.db.AppDatabase;
 import com.fongmi.android.tv.event.CastEvent;
 import com.fongmi.android.tv.event.ConfigEvent;
@@ -430,6 +433,8 @@ private int mAudioBackgroundRandomNonce;
     private SpaceItemDecoration mEpisodeDecoration;
     private QualityAdapter mQualityAdapter;
     private QuickAdapter mQuickAdapter;
+    private SameCatAdapter mSameCatAdapter;
+    private int mSameCatGen;
     private QuickSearchDialog mQuickSearchDialog;
     private String mQuickSearchKeyword;
     private ParseAdapter mParseAdapter;
@@ -2031,6 +2036,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.flag.addItemDecoration(new SpaceItemDecoration(8));
         mBinding.flag.setAdapter(mFlagAdapter = new FlagAdapter(this));
         mBinding.quick.setAdapter(mQuickAdapter = new QuickAdapter(this));
+        if (mBinding.sameCat != null) mBinding.sameCat.setAdapter(mSameCatAdapter = new SameCatAdapter());
         if (mBinding.tmdbPersonalTmdbRecommendations != null) {
             mBinding.tmdbPersonalTmdbRecommendations.setHasFixedSize(true);
             mBinding.tmdbPersonalTmdbRecommendations.setItemAnimator(null);
@@ -2692,6 +2698,112 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.progressLayout.showEmpty();
     }
 
+    /**
+     * MiTao design: a same-category recommendation row under the episode grid.
+     * The detail Vod carries only a type NAME, so the category is resolved by
+     * matching the playing site's class list on that name, then the category's
+     * first page fills the row. A generation counter drops stale loads when
+     * the user switches titles quickly.
+     */
+    private void loadSameCategory(Vod item) {
+        int gen = ++mSameCatGen;
+        hideSameCategory();
+        String typeName = item == null ? "" : item.getTypeName();
+        if (mBinding.sameCat == null || TextUtils.isEmpty(typeName) || TextUtils.isEmpty(getKey())) return;
+        // SiteViewModel.homeContent() always reads the CONFIG home site, but
+        // the playing title may belong to another site — fetch that site's
+        // class list directly, the way the web bridges do.
+        Site site = VodConfig.get().getSite(getKey());
+        if (site == null) return;
+        Task.execute(() -> {
+            Result home;
+            try {
+                home = SiteApi.homeContent(site);
+            } catch (Exception e) {
+                return;
+            }
+            if (home == null) return;
+            Class match = null;
+            for (Class type : home.getTypes()) if (typeName.equals(type.getTypeName())) {
+                match = type;
+                break;
+            }
+            if (match == null) return;
+            Class category = match;
+            HashMap<String, String> extend = new HashMap<>();
+            for (Filter filter : category.getFilters()) if (filter.getInit() != null) extend.put(filter.getKey(), filter.setSelected(filter.getInit()));
+            App.post(() -> {
+                if (gen != mSameCatGen || isFinishing()) return;
+                SiteViewModel listModel = new ViewModelProvider(this).get("mitao_samecat_list_" + gen, SiteViewModel.class);
+                listModel.getResult().observe(this, listResult -> {
+                    if (gen != mSameCatGen || listResult == null) return;
+                    List<Vod> items = new ArrayList<>();
+                    for (Vod vod : listResult.getList()) if (!vod.getId().equals(getId())) items.add(vod);
+                    if (!items.isEmpty()) showSameCategory(category.getTypeName(), items);
+                });
+                listModel.categoryContent(getKey(), category.getTypeId(), "1", true, extend);
+            });
+        });
+    }
+
+    private void showSameCategory(String typeName, List<Vod> items) {
+        if (mBinding.sameCat == null || mSameCatAdapter == null) return;
+        if (mBinding.sameCatTitle != null) {
+            mBinding.sameCatTitle.setText(getString(R.string.mitao_more_type, typeName));
+            mBinding.sameCatTitle.setVisibility(View.VISIBLE);
+        }
+        mSameCatAdapter.setItems(items);
+        mBinding.sameCat.setVisibility(View.VISIBLE);
+    }
+
+    private void hideSameCategory() {
+        if (mBinding.sameCatTitle != null) mBinding.sameCatTitle.setVisibility(View.GONE);
+        if (mBinding.sameCat != null) mBinding.sameCat.setVisibility(View.GONE);
+        if (mSameCatAdapter != null) mSameCatAdapter.setItems(new ArrayList<>());
+    }
+
+    /** Poster row for the same-category recommendations; mirrors the home rows' cards. */
+    private class SameCatAdapter extends RecyclerView.Adapter<SameCatAdapter.Holder> {
+
+        private List<Vod> items = new ArrayList<>();
+
+        void setItems(List<Vod> list) {
+            items = list == null ? new ArrayList<>() : list;
+            notifyDataSetChanged();
+        }
+
+        @NonNull
+        @Override
+        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            return new Holder(Home2ItemVodBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull Holder holder, int position) {
+            Vod item = items.get(position);
+            ImgUtil.load(item.getName(), item.getPic(), holder.binding.image);
+            holder.binding.name.setText(item.getName());
+            holder.binding.remark.setText(item.getRemarks());
+            holder.binding.remark.setVisibility(TextUtils.isEmpty(item.getRemarks()) ? View.GONE : View.VISIBLE);
+            holder.binding.getRoot().setOnClickListener(view -> VideoActivity.start(VideoActivity.this, getKey(), item.getId(), item.getName(), item.getPic(), null));
+        }
+
+        @Override
+        public int getItemCount() {
+            return items.size();
+        }
+
+        private class Holder extends RecyclerView.ViewHolder {
+
+            final Home2ItemVodBinding binding;
+
+            Holder(Home2ItemVodBinding binding) {
+                super(binding.getRoot());
+                this.binding = binding;
+            }
+        }
+    }
+
     private void setDetail(Vod item) {
         if (service() == null) {
             mPendingDetailVod = item;
@@ -2700,6 +2812,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mSourceEpisodeSeasonCache.clear();
         mSourceVodName = item.getName();
         mVod = item;
+        loadSameCategory(item);
         item.checkPic(getPic());
         item.checkName(getName());
         item.checkContent(getTmdbVodContent());

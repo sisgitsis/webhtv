@@ -145,5 +145,6 @@
     <string name="mitao_share_copied">Copied</string>
     <string name="mitao_share_not_installed">%1$s is not installed</string>
     <string name="mitao_share_action">Share</string>
+    <string name="mitao_more_type">More %1$s</string>
 
 </resources>

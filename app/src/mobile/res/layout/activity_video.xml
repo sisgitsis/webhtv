@@ -833,6 +833,36 @@
                         tools:itemCount="28"
                         tools:listitem="@layout/adapter_episode_grid" />
 
+                    <!-- MiTao design: same-category recommendations under the episode grid. -->
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/sameCatTitle"
+                        style="@style/Video.ContextText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginEnd="16dp"
+                        android:textColor="@color/white"
+                        android:textSize="16sp"
+                        android:visibility="gone"
+                        tools:text="更多国产剧"
+                        tools:visibility="visible" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/sameCat"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="8dp"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:visibility="gone"
+                        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                        tools:visibility="visible" />
+
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/tmdbPersonalTmdbRecommendationsLabel"
                         style="@style/Video.ContextText"
