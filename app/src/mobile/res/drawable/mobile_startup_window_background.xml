@@ -1,16 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- MiTao rebrand: launch window background for Theme.Splash (mobile).
-     Solid near-black + centered MT/MiTao vector mark. No bitmap, no blur.
-     Replaces the previous full-screen mobile_startup.png bitmap. -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="#0B0B0F" />
-        </shape>
-    </item>
-    <item
-        android:width="240dp"
-        android:height="150dp"
-        android:drawable="@drawable/mitao_splash_mark"
-        android:gravity="center" />
-</layer-list>
+<!-- MiTao: launch window background for Theme.Splash (mobile).
+     Plain black, matching the SplashActivity layout background, so the
+     window preview frame is seamless with the animated splash — no old
+     static mark flashes before the animation starts. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@android:color/black" />
+</shape>
