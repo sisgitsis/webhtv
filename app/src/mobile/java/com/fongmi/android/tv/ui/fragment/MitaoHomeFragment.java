@@ -67,9 +67,9 @@ import java.util.List;
  *
  * Only VOD-kind sites (see SiteClassifier) belong to this tab. If the global
  * home currently points at another kind (the drama tab moves it around),
- * the remembered VOD home (Prefers "mitao_vod_home", maintained by
- * DramaFragment) wins, then the first VOD site. While this tab is hidden,
- * RefreshEvent.home is only recorded as stale — DramaFragment owns the
+ * the remembered VOD home (Prefers "mitao_vod_home", maintained by this
+ * tab's pickSite) wins, then the first VOD site. While this tab is hidden,
+ * RefreshEvent.home is only recorded as stale — the drama tab owns the
  * global home while it is visible, and this tab must not fight it.
  */
 public class MitaoHomeFragment extends BaseFragment {
@@ -480,7 +480,8 @@ public class MitaoHomeFragment extends BaseFragment {
     }
 
     private void pickSite(Site site) {
-        // Keep DramaFragment's restore memory in sync with the user's pick.
+        // Remember the pick so the VOD home survives the drama tab
+        // pointing the global home at a drama site in between.
         Prefers.put(KEY_VOD_HOME, site.getKey());
         VodConfig.get().setHome(site);
     }

@@ -53,7 +53,7 @@ import com.fongmi.android.tv.ui.fragment.SettingFragment;
 import com.fongmi.android.tv.ui.fragment.SettingPersonalFragment;
 import com.fongmi.android.tv.ui.fragment.SettingPlayerFragment;
 import com.fongmi.android.tv.ui.fragment.SettingSubtitleFragment;
-import com.fongmi.android.tv.ui.fragment.DramaFragment;
+import com.fongmi.android.tv.ui.fragment.MitaoDramaFragment;
 import com.fongmi.android.tv.ui.fragment.MitaoHomeFragment;
 import com.fongmi.android.tv.ui.fragment.VodFragment;
 import com.fongmi.android.tv.utils.CrashRestartMode;
@@ -178,7 +178,7 @@ public class HomeActivity extends BaseActivity implements WebHomeChromeControlle
             case 7 -> SettingTmdbFragment.newInstance();
             case 8 -> SettingAiFragment.newInstance();
             case 9 -> SettingAdFragment.newInstance();
-            case POSITION_DRAMA -> DramaFragment.newInstance();
+            case POSITION_DRAMA -> MitaoDramaFragment.newInstance();
             default -> null;
         });
         if (savedInstanceState == null) change(0);
