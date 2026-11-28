@@ -92,9 +92,6 @@ android {
     sourceSets.main.jniLibs.srcDir(rootProject.file('third_party/exo-ass-native/prebuilt'))
     sourceSets.androidTest.assets.srcDir(files("$projectDir/schemas").files)
 
-    // MiTao: the cancelled pure_live fusion module remains in the tree as
-    // unreachable dead code; exclude it from the mobile compilation.
-    sourceSets.mobile.java.exclude('com/fongmi/android/tv/live/**')
 
     signingConfigs {
         release {
