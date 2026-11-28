@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MiTao launcher foreground: the collage PNG is a full-bleed icon design,
+     but an adaptive-icon foreground layer gets center-cropped by the launcher
+     mask (~72 of 108dp visible). Insetting it by 17% puts the whole
+     composition inside the visible zone; the collage's own black background
+     blends with the icon background layer. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/mitao_icon"
+    android:inset="17%" />

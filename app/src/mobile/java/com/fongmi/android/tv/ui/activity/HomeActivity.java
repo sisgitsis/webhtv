@@ -266,7 +266,9 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         mBinding.navigation.getMenu().findItem(R.id.vod).setVisible(true);
         mBinding.navigation.getMenu().findItem(R.id.drama).setVisible(true);
         mBinding.navigation.getMenu().findItem(R.id.setting).setVisible(true);
-        mBinding.navigation.getMenu().findItem(R.id.live).setVisible(LiveConfig.hasUrl());
+        // MiTao design: the live tab is always present; LiveActivity shows
+        // its own empty state when no live config is set.
+        mBinding.navigation.getMenu().findItem(R.id.live).setVisible(true);
         updateFollowingBadge();
         syncNavigationSelection();
     }
