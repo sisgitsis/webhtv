@@ -368,6 +368,9 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         if (mBinding.livePlatforms != null) {
             mBinding.livePlatforms.setOnClickListener(view -> LpPlatformsActivity.start(this));
         }
+        if (mBinding.livePlatformsEntry != null) {
+            mBinding.livePlatformsEntry.setOnClickListener(view -> LpPlatformsActivity.start(this));
+        }
         if (mBinding.liveCurrent != null) mBinding.liveCurrent.setOnClickListener(view -> onLiveProgram());
         if (mBinding.liveProgram != null) mBinding.liveProgram.setOnClickListener(view -> onLiveProgram());
         if (mBinding.liveProgramNext != null) mBinding.liveProgramNext.setOnClickListener(view -> onLiveProgram());

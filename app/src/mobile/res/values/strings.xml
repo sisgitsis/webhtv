@@ -127,6 +127,7 @@
 
     <!-- Live platforms (MiTao fusion, pure_live batch 1) -->
     <string name="lp_platforms">直播平台</string>
+    <string name="lp_platforms_entry_sub">哔哩哔哩 · 斗鱼 · 虎牙 · 抖音 · 快手 · YY · CC</string>
     <string name="lp_search_hint">搜索直播间</string>
     <string name="lp_search">搜索</string>
     <string name="lp_no_rooms">暂无直播间</string>
