@@ -1864,6 +1864,8 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.more.setOnClickListener(view -> onMore());
         mBinding.shortDisplay.setOnClickListener(view -> onShortDisplay());
         if (mBinding.following != null) mBinding.following.setOnClickListener(view -> onFollowing());
+        if (mBinding.keepAction != null) mBinding.keepAction.setOnClickListener(view -> onKeep());
+        if (mBinding.shareAction != null) mBinding.shareAction.setOnClickListener(view -> onShare(mBinding.control.title.getText()));
         mBinding.search.setOnClickListener(view -> onSearch());
         mBinding.castAction.setOnClickListener(guarded(this::onCast));
         mBinding.settingAction.setOnClickListener(view -> onSetting());

@@ -144,5 +144,6 @@
     <string name="mitao_share_cancel">取消</string>
     <string name="mitao_share_copied">已复制</string>
     <string name="mitao_share_not_installed">未安装%1$s</string>
+    <string name="mitao_share_action">分享</string>
 
 </resources>

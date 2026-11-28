@@ -596,6 +596,15 @@
                         android:gravity="center"
                         android:orientation="horizontal">
 
+                        <!-- MiTao design: the portrait action row leads with
+                             收藏 / 追更 / 分享. -->
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/keepAction"
+                            style="@style/VideoActionButton"
+                            android:layout_marginEnd="8dp"
+                            android:text="@string/keep"
+                            app:drawableTopCompat="@drawable/ic_action_keep" />
+
                         <com.google.android.material.textview.MaterialTextView
                             android:id="@+id/shortDisplay"
                             style="@style/VideoActionButton"
@@ -610,6 +619,13 @@
                             android:visibility="gone"
                             android:text="@string/following_add"
                             app:drawableTopCompat="@drawable/ic_home_following_shadow" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/shareAction"
+                            style="@style/VideoActionButton"
+                            android:layout_marginEnd="8dp"
+                            android:text="@string/mitao_share_action"
+                            app:drawableTopCompat="@drawable/ic_action_share" />
 
                         <com.google.android.material.textview.MaterialTextView
                             android:id="@+id/search"

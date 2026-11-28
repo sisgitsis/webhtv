@@ -144,5 +144,6 @@
     <string name="mitao_share_cancel">Cancel</string>
     <string name="mitao_share_copied">Copied</string>
     <string name="mitao_share_not_installed">%1$s is not installed</string>
+    <string name="mitao_share_action">Share</string>
 
 </resources>
