@@ -25,6 +25,7 @@
         android:layout_marginBottom="14dp"
         android:background="@drawable/mitao_nav_background"
         android:elevation="8dp"
+        app:itemActiveIndicatorColor="@android:color/transparent"
         app:itemIconTint="@color/selector_nav"
         app:itemTextColor="@color/selector_nav"
         app:labelVisibilityMode="labeled"

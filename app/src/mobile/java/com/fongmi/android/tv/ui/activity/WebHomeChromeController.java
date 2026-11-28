@@ -3,7 +3,6 @@ package com.fongmi.android.tv.ui.activity;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.RelativeLayout;
@@ -41,6 +40,7 @@ final class WebHomeChromeController {
     private final ActivityHomeBinding binding;
     private final Host host;
     private final int navigationBaseHeight;
+    private final int navigationBaseBottomMargin;
     private WindowInsetsCompat insets;
     private WebHomeChromeOptions options;
     private WebHomeViewport viewport;
@@ -53,6 +53,7 @@ final class WebHomeChromeController {
         this.binding = binding;
         this.host = host;
         this.navigationBaseHeight = binding.navigation.getLayoutParams().height;
+        this.navigationBaseBottomMargin = ((RelativeLayout.LayoutParams) binding.navigation.getLayoutParams()).bottomMargin;
         if (!Setting.isWebHomeFullscreen()) {
             this.mode = WebHomeChrome.NORMAL;
             this.previousMode = WebHomeChrome.NORMAL;
@@ -182,12 +183,19 @@ final class WebHomeChromeController {
         int top = normal ? current.getSafeTop() : 0;
         int bottom = normal ? current.getSafeBottom() : 0;
         binding.container.setPadding(0, top, 0, 0);
-        binding.navigation.setPadding(0, 0, 0, bottom);
-        ViewGroup.LayoutParams params = binding.navigation.getLayoutParams();
-        int height = navigationBaseHeight + bottom;
-        if (params.height != height) {
-            params.height = height;
-            binding.navigation.setLayoutParams(params);
+        // MiTao: the bar is a floating capsule of fixed height. The upstream
+        // code stretched a flush bar by the safe-bottom inset (taller height
+        // plus equal bottom padding) so its background could cover the
+        // gesture area; on a floating capsule that only stretches the glass
+        // and strands the items at the top. Keep the height fixed, clear the
+        // padding, and lift the capsule with its bottom margin instead.
+        if (binding.navigation.getPaddingBottom() != 0) binding.navigation.setPadding(0, 0, 0, 0);
+        RelativeLayout.LayoutParams navParams = (RelativeLayout.LayoutParams) binding.navigation.getLayoutParams();
+        int margin = Math.max(navigationBaseBottomMargin, bottom);
+        if (navParams.height != navigationBaseHeight || navParams.bottomMargin != margin) {
+            navParams.height = navigationBaseHeight;
+            navParams.bottomMargin = margin;
+            binding.navigation.setLayoutParams(navParams);
         }
         RelativeLayout.LayoutParams container = (RelativeLayout.LayoutParams) binding.container.getLayoutParams();
         if (binding.navigation.getVisibility() == View.VISIBLE) container.addRule(RelativeLayout.ABOVE, binding.navigation.getId());
