@@ -18,6 +18,7 @@ jobs:
       - name: Remove dead pure_live module
         run: |
           rm -rf app/src/mobile/java/com/fongmi/android/tv/live
+          rm -f app/src/mobile/res/drawable-nodpi/mobile_startup.png
           rm -f app/src/mobile/res/drawable/ic_lp_platforms.xml
           rm -f app/src/mobile/res/drawable/lp_*.xml
           rm -f app/src/mobile/res/layout/lp_*.xml
