@@ -149,4 +149,13 @@
     <string name="lp_no_lines">暂无可用线路</string>
     <string name="lp_play_failed">播放失败</string>
 
+    <string name="home2_empty_title">No subscription added yet</string>
+    <string name="home2_empty_hint">Add a subscription on the Me page to get started</string>
+    <string name="home2_switch_title">Switch site</string>
+    <string name="home2_edit">Edit</string>
+    <string name="home2_done">Done</string>
+    <string name="home2_kind_vod">Videos</string>
+    <string name="home2_kind_drama">Short dramas</string>
+    <string name="home2_kind_live">Live</string>
+
 </resources>
