@@ -84,6 +84,17 @@ public class EpisodeGroupAdapter extends RecyclerView.Adapter<EpisodeGroupAdapte
         return groups;
     }
 
+    /** MiTao design: fixed-size segments (see EpisodeRangePolicy.MITAO_SEGMENT_SIZE). */
+    public static List<Group> buildExact(int size, int selectedIndex, boolean reverse, int exactGroupSize) {
+        List<Group> groups = new ArrayList<>();
+        for (EpisodeRangePolicy.Range range : EpisodeRangePolicy.buildExact(size, selectedIndex, reverse, exactGroupSize)) {
+            Group group = new Group(range.label(), range.start(), range.end());
+            group.selected = range.selected();
+            groups.add(group);
+        }
+        return groups;
+    }
+
     public static class Group {
 
         public final String name;

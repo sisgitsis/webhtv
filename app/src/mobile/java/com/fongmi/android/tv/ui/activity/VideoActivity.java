@@ -3655,8 +3655,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         }
         mBinding.episode.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.more.setVisibility(View.GONE);
-        int maxGroupSize = shouldUseTmdbDetailLayout() ? EpisodeRangePolicy.CARD_PAGE_MAX_SIZE : 0;
-        List<EpisodeGroupAdapter.Group> groups = EpisodeGroupAdapter.build(size, getSelectedEpisodePosition(items), mHistory != null && mHistory.isRevSort(), maxGroupSize);
+        List<EpisodeGroupAdapter.Group> groups = EpisodeGroupAdapter.buildExact(size, getSelectedEpisodePosition(items), mHistory != null && mHistory.isRevSort(), EpisodeRangePolicy.MITAO_SEGMENT_SIZE);
         mEpisodeGroupAdapter.addAll(groups);
         updateEpisodeGroupVisibility();
         setEpisodeItems(items, useTmdbCard);
@@ -3677,7 +3676,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         if (mBinding.episodeFileName != null) mBinding.episodeFileName.setVisibility(size > 1 ? View.VISIBLE : View.GONE);
         mBinding.episode.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.more.setVisibility(View.GONE);
-        List<EpisodeGroupAdapter.Group> groups = EpisodeGroupAdapter.build(size, getSelectedEpisodePosition(items), mHistory != null && mHistory.isRevSort());
+        List<EpisodeGroupAdapter.Group> groups = EpisodeGroupAdapter.buildExact(size, getSelectedEpisodePosition(items), mHistory != null && mHistory.isRevSort(), EpisodeRangePolicy.MITAO_SEGMENT_SIZE);
         mEpisodeGroupAdapter.addAll(groups);
         mBinding.episodeGroup.setVisibility(groups.size() > 1 ? View.VISIBLE : View.GONE);
         setEpisodeItems(items, false);
@@ -6838,8 +6837,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         if (mBinding.episodeFileName != null) mBinding.episodeFileName.setVisibility(showViewMode ? View.VISIBLE : View.GONE);
         mBinding.episode.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.more.setVisibility(View.GONE);
-        int maxGroupSize = shouldUseTmdbDetailLayout() ? EpisodeRangePolicy.CARD_PAGE_MAX_SIZE : 0;
-        List<EpisodeGroupAdapter.Group> groups = EpisodeGroupAdapter.build(size, getSelectedEpisodePosition(items), mHistory != null && mHistory.isRevSort(), maxGroupSize);
+        List<EpisodeGroupAdapter.Group> groups = EpisodeGroupAdapter.buildExact(size, getSelectedEpisodePosition(items), mHistory != null && mHistory.isRevSort(), EpisodeRangePolicy.MITAO_SEGMENT_SIZE);
         mEpisodeGroupAdapter.addAll(groups);
         updateEpisodeGroupVisibility();
         List<Episode> displayItems = getEpisodeDisplayItems(items);

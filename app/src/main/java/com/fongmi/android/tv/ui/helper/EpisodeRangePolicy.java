@@ -7,6 +7,9 @@ public final class EpisodeRangePolicy {
 
     public static final int CARD_PAGE_MAX_SIZE = 50;
 
+    /** MiTao design: episode segments are always 30 episodes per tab. */
+    public static final int MITAO_SEGMENT_SIZE = 30;
+
     private EpisodeRangePolicy() {
     }
 
@@ -26,9 +29,17 @@ public final class EpisodeRangePolicy {
     }
 
     public static List<Range> build(int size, int selectedIndex, boolean reverse, int maxGroupSize) {
+        return buildWithGroupSize(size, selectedIndex, reverse, groupSize(size, maxGroupSize));
+    }
+
+    /** Builds ranges with one fixed segment size, ignoring the default size ladder. */
+    public static List<Range> buildExact(int size, int selectedIndex, boolean reverse, int exactGroupSize) {
+        return buildWithGroupSize(size, selectedIndex, reverse, Math.max(1, exactGroupSize));
+    }
+
+    private static List<Range> buildWithGroupSize(int size, int selectedIndex, boolean reverse, int groupSize) {
         List<Range> ranges = new ArrayList<>();
         if (size <= 0) return ranges;
-        int groupSize = groupSize(size, maxGroupSize);
         int count = (int) Math.ceil(size / (float) groupSize);
         int remainder = size % groupSize;
         for (int i = 0; i < count; i++) {

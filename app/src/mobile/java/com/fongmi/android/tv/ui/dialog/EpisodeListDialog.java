@@ -246,9 +246,8 @@ public class EpisodeListDialog extends AppCompatDialogFragment implements FlagAd
     /** 按当前季切出子列表，再据此重建分组按钮与选集网格。 */
     private void bindEpisodesForSeason(List<Episode> sourceEpisodes) {
         List<Episode> episodes = visibleEpisodes(sourceEpisodes);
-        int maxGroupSize = tmdbCard ? EpisodeRangePolicy.CARD_PAGE_MAX_SIZE : 0;
         List<EpisodeGroupAdapter.Group> groups =
-                EpisodeGroupAdapter.build(episodes.size(), getSelectedEpisodePosition(episodes), reverse, maxGroupSize);
+                EpisodeGroupAdapter.buildExact(episodes.size(), getSelectedEpisodePosition(episodes), reverse, EpisodeRangePolicy.MITAO_SEGMENT_SIZE);
         groupAdapter.addAll(withGlobalEpisodeLabels(groups, seasonOffset(), episodes.size()));
         setEpisodes(episodes);
         binding.group.scrollToPosition(groupAdapter.getPosition());
