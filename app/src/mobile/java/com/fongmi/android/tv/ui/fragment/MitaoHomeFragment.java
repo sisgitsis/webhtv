@@ -5,12 +5,8 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ListView;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -31,11 +27,13 @@ import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.content.ActionCardHelper;
+import com.fongmi.android.tv.databinding.DialogMitaoSitePickerBinding;
 import com.fongmi.android.tv.databinding.FragmentMitaoHomeBinding;
 import com.fongmi.android.tv.databinding.Home2HeroBinding;
 import com.fongmi.android.tv.databinding.Home2HeroPageBinding;
 import com.fongmi.android.tv.databinding.Home2ItemVodBinding;
 import com.fongmi.android.tv.databinding.Home2RowBinding;
+import com.fongmi.android.tv.databinding.ItemMitaoSiteBinding;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.event.StateEvent;
 import com.fongmi.android.tv.mitao.SiteClassifier;
@@ -47,6 +45,7 @@ import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.utils.ImgUtil;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.github.catvod.utils.Prefers;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -96,7 +95,15 @@ public class MitaoHomeFragment extends BaseFragment {
 
     private List<Site> mPickerSites = new ArrayList<>();
     private boolean mEditMode;
-    private AlertDialog mPickerDialog;
+    private BottomSheetDialog mPickerSheet;
+
+    // Progressive row loading: a category row is only inserted into mRows
+    // once its items have actually arrived (and are non-empty).
+    private List<Vod> mHomeItems = new ArrayList<>();
+    private Class mHomeType;
+    private int mPendingRows;
+    private boolean mHeroSet;
+    private boolean mFallbackAdded;
 
     public static MitaoHomeFragment newInstance() {
         return new MitaoHomeFragment();
@@ -104,10 +111,13 @@ public class MitaoHomeFragment extends BaseFragment {
 
     private static class Row {
         final Class type;
+        final int order;
         List<Vod> items = new ArrayList<>();
+        boolean done;
 
-        Row(Class type) {
+        Row(Class type, int order) {
             this.type = type;
+            this.order = order;
         }
     }
 
@@ -151,6 +161,10 @@ public class MitaoHomeFragment extends BaseFragment {
             mLoadedKey = "";
             mRows.clear();
             mHero = new ArrayList<>();
+            mHomeItems = new ArrayList<>();
+            mHomeType = null;
+            mPendingRows = 0;
+            mHeroSet = false;
             mAdapter.notifyDataSetChanged();
             if (sites.isEmpty() && !mConfigSeen) showProgress();
             else showEmpty();
@@ -195,6 +209,11 @@ public class MitaoHomeFragment extends BaseFragment {
         mRowGen++;
         mRows.clear();
         mHero = new ArrayList<>();
+        mHomeItems = new ArrayList<>();
+        mHomeType = null;
+        mPendingRows = 0;
+        mHeroSet = false;
+        mFallbackAdded = false;
         mAdapter.notifyDataSetChanged();
         showProgress();
         mHomeModel.homeContent();
@@ -210,20 +229,26 @@ public class MitaoHomeFragment extends BaseFragment {
         }
         if (hero.isEmpty()) hero.addAll(result.getList().subList(0, Math.min(MAX_HERO, result.getList().size())));
         mHero = hero;
+        mHeroSet = true;
+        mHomeItems = new ArrayList<>(result.getList());
+        mHomeType = null;
+        for (Class type : result.getTypes()) if (type.isHome()) mHomeType = type;
         // Rows: one per category; the "home" pseudo-category only duplicates
         // the hero, so it is skipped unless it is the only type there is.
+        // Rows are NOT added yet — each one is inserted by requestRow's
+        // callback only when its items arrive non-empty, so a category that
+        // returns nothing never leaves a bare header on the page.
         List<Class> types = new ArrayList<>();
         for (Class type : result.getTypes()) if (!type.isHome()) types.add(type);
         if (types.isEmpty()) types.addAll(result.getTypes());
         mRows.clear();
-        for (Class type : types) {
-            if (mRows.size() >= MAX_ROWS) break;
-            Row row = new Row(type);
-            mRows.add(row);
-            requestRow(row);
-        }
         mAdapter.notifyDataSetChanged();
-        hideProgress();
+        int count = Math.min(types.size(), MAX_ROWS);
+        mPendingRows = count;
+        mFallbackAdded = false;
+        for (int i = 0; i < count; i++) requestRow(new Row(types.get(i), i));
+        if (count == 0) maybeAddFallbackRow();
+        updateProgressVisibility();
         startHero();
     }
 
@@ -234,13 +259,58 @@ public class MitaoHomeFragment extends BaseFragment {
         model.getResult().observe(getViewLifecycleOwner(), result -> {
             if (mBinding == null || result == null) return;
             if (gen != mRowGen || !siteKey.equals(mLoadedKey)) return;
+            if (row.done) return;
+            row.done = true;
+            mPendingRows--;
             List<Vod> items = result.getList();
-            row.items = items.size() > MAX_ROW_ITEMS ? new ArrayList<>(items.subList(0, MAX_ROW_ITEMS)) : new ArrayList<>(items);
-            int index = mRows.indexOf(row);
-            if (index >= 0) mAdapter.notifyItemChanged(index + heroOffset());
-            hideProgress();
+            if (items != null && !items.isEmpty()) {
+                row.items = items.size() > MAX_ROW_ITEMS ? new ArrayList<>(items.subList(0, MAX_ROW_ITEMS)) : new ArrayList<>(items);
+                int index = insertRowSorted(row);
+                mAdapter.notifyItemInserted(index + heroOffset());
+            }
+            if (mPendingRows <= 0) maybeAddFallbackRow();
+            updateProgressVisibility();
         });
         model.categoryContent(siteKey, row.type.getTypeId(), "1", true, extendOf(row.type));
+    }
+
+    /** Inserts a row keeping mRows sorted by category order; returns its index. */
+    private int insertRowSorted(Row row) {
+        int index = mRows.size();
+        for (int i = 0; i < mRows.size(); i++) {
+            if (mRows.get(i).order > row.order) {
+                index = i;
+                break;
+            }
+        }
+        mRows.add(index, row);
+        return index;
+    }
+
+    /**
+     * When every category came back empty but the home result itself has
+     * items, show those as a single row so the page is never a stack of
+     * bare headers (or nothing at all) for sites whose category API fails.
+     */
+    private void maybeAddFallbackRow() {
+        if (mFallbackAdded || !mRows.isEmpty() || mHomeItems.isEmpty()) return;
+        mFallbackAdded = true;
+        Class type = new Class();
+        String title = mHomeType != null ? mHomeType.getTypeName() : "";
+        if (TextUtils.isEmpty(title)) title = getString(R.string.home2_recommend);
+        type.setTypeName(title);
+        if (mHomeType != null) type.setTypeId(mHomeType.getTypeId());
+        Row row = new Row(type, Integer.MAX_VALUE);
+        row.done = true;
+        row.items = mHomeItems.size() > MAX_ROW_ITEMS ? new ArrayList<>(mHomeItems.subList(0, MAX_ROW_ITEMS)) : new ArrayList<>(mHomeItems);
+        mRows.add(row);
+        mAdapter.notifyItemInserted(heroOffset());
+    }
+
+    /** Progress shows until the hero is set and at least one row landed (or all rows resolved). */
+    private void updateProgressVisibility() {
+        if (mBinding == null) return;
+        if (mHeroSet && (!mRows.isEmpty() || mPendingRows <= 0)) mBinding.progress.setVisibility(View.GONE);
     }
 
     private HashMap<String, String> extendOf(Class type) {
@@ -325,49 +395,71 @@ public class MitaoHomeFragment extends BaseFragment {
         mPickerSites = new ArrayList<>(SiteClassifier.filter(VodConfig.get().getSites(), SiteClassifier.Kind.VOD));
         if (mPickerSites.isEmpty()) return;
         mEditMode = false;
-        ArrayAdapter<Site> adapter = new ArrayAdapter<Site>(requireContext(), android.R.layout.simple_list_item_1, mPickerSites) {
-            @NonNull
-            @Override
-            public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
-                TextView view = (TextView) super.getView(position, convertView, parent);
-                Site site = getItem(position);
-                String text = site.getDisplayName() + " · " + kindLabel(SiteClassifier.classify(site));
-                if (mSite != null && site.getKey().equals(mSite.getKey())) text += " ✓";
-                view.setText(text);
-                return view;
-            }
-        };
-        ListView listView = new ListView(requireContext());
-        listView.setAdapter(adapter);
-        listView.setOnItemClickListener((parent, view, position, id) -> {
-            Site picked = mPickerSites.get(position);
-            if (mEditMode) showKindChooser(picked, adapter);
-            else {
-                pickSite(picked);
-                if (mPickerDialog != null) mPickerDialog.dismiss();
-            }
+        DialogMitaoSitePickerBinding binding = DialogMitaoSitePickerBinding.inflate(LayoutInflater.from(requireContext()));
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
+        dialog.setContentView(binding.getRoot());
+        mPickerSheet = dialog;
+        SitePickerAdapter adapter = new SitePickerAdapter();
+        binding.list.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.list.setAdapter(adapter);
+        // Cap the sheet height: rows are ~52dp each, never taller than 420dp.
+        ViewGroup.LayoutParams listParams = binding.list.getLayoutParams();
+        listParams.height = Math.min(mPickerSites.size() * (int) ResUtil.dp2px(52), (int) ResUtil.dp2px(420));
+        binding.list.setLayoutParams(listParams);
+        binding.close.setOnClickListener(view -> dialog.dismiss());
+        binding.editToggle.setText(R.string.home2_edit);
+        binding.editToggle.setOnClickListener(view -> {
+            mEditMode = !mEditMode;
+            binding.editToggle.setText(mEditMode ? R.string.home2_done : R.string.home2_edit);
         });
-        listView.setOnItemLongClickListener((parent, view, position, id) -> {
-            showKindChooser(mPickerSites.get(position), adapter);
-            return true;
+        dialog.setOnDismissListener(dismissed -> {
+            if (mPickerSheet == dialog) mPickerSheet = null;
         });
-        mPickerDialog = new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.home2_switch_title)
-                .setView(listView)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.home2_edit, null)
-                .create();
-        mPickerDialog.setOnShowListener(dialog -> {
-            Button edit = mPickerDialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            edit.setOnClickListener(view -> {
-                mEditMode = !mEditMode;
-                edit.setText(mEditMode ? R.string.home2_done : R.string.home2_edit);
-            });
-        });
-        mPickerDialog.show();
+        dialog.show();
     }
 
-    private void showKindChooser(Site site, ArrayAdapter<Site> adapter) {
+    private class SitePickerAdapter extends RecyclerView.Adapter<SitePickerAdapter.Holder> {
+
+        @NonNull
+        @Override
+        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            return new Holder(ItemMitaoSiteBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull Holder holder, int position) {
+            Site site = mPickerSites.get(position);
+            boolean current = mSite != null && site.getKey().equals(mSite.getKey());
+            holder.binding.name.setText(site.getDisplayName());
+            holder.binding.name.setTypeface(null, current ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            holder.binding.dot.setVisibility(current ? View.VISIBLE : View.INVISIBLE);
+            holder.binding.chip.setText(kindLabel(SiteClassifier.classify(site)));
+            holder.binding.getRoot().setOnClickListener(view -> {
+                if (mEditMode) showKindChooser(site, this);
+                else {
+                    pickSite(site);
+                    if (mPickerSheet != null) mPickerSheet.dismiss();
+                }
+            });
+        }
+
+        @Override
+        public int getItemCount() {
+            return mPickerSites.size();
+        }
+
+        private class Holder extends RecyclerView.ViewHolder {
+
+            final ItemMitaoSiteBinding binding;
+
+            Holder(ItemMitaoSiteBinding binding) {
+                super(binding.getRoot());
+                this.binding = binding;
+            }
+        }
+    }
+
+    private void showKindChooser(Site site, SitePickerAdapter adapter) {
         CharSequence[] labels = {
                 getString(R.string.home2_kind_vod),
                 getString(R.string.home2_kind_drama),
@@ -410,10 +502,6 @@ public class MitaoHomeFragment extends BaseFragment {
         mBinding.progress.setVisibility(View.VISIBLE);
         mBinding.empty.setVisibility(View.GONE);
         mBinding.rows.setVisibility(View.VISIBLE);
-    }
-
-    private void hideProgress() {
-        if (mBinding != null) mBinding.progress.setVisibility(View.GONE);
     }
 
     private void showEmpty() {
@@ -505,8 +593,8 @@ public class MitaoHomeFragment extends BaseFragment {
             indicator.removeAllViews();
             for (int i = 0; i < mHero.size(); i++) {
                 View segment = new View(indicator.getContext());
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, (int) ResUtil.dp2px(2), 1f);
-                if (i > 0) params.setMarginStart((int) ResUtil.dp2px(3));
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams((int) ResUtil.dp2px(16), (int) ResUtil.dp2px(2));
+                if (i > 0) params.setMarginStart((int) ResUtil.dp2px(4));
                 segment.setLayoutParams(params);
                 segment.setBackgroundColor(i == selected ? Color.WHITE : 0x59FFFFFF);
                 indicator.addView(segment);
@@ -562,8 +650,6 @@ public class MitaoHomeFragment extends BaseFragment {
             Vod item = mHero.get(position);
             ImgUtil.load(item.getName(), item.getPic(), binding.image);
             binding.title.setText(item.getName());
-            binding.remark.setText(item.getRemarks());
-            binding.remark.setVisibility(TextUtils.isEmpty(item.getRemarks()) ? View.GONE : View.VISIBLE);
             binding.getRoot().setOnClickListener(view -> onVodClick(item));
             container.addView(binding.getRoot());
             return binding.getRoot();

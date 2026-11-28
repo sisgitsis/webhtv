@@ -1,13 +1,18 @@
 package com.fongmi.android.tv.ui.activity;
 
+import android.animation.AnimatorSet;
+import android.animation.ObjectAnimator;
 import android.app.PendingIntent;
 import android.app.SearchManager;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.OvershootInterpolator;
 import android.widget.RelativeLayout;
 
 import androidx.annotation.NonNull;
@@ -82,6 +87,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
 
     private FragmentStateManager mManager;
     private ActivityHomeBinding mBinding;
+    private ObjectAnimator navPillAnimator;
     private WebHomeChromeController mChrome;
     private Config mStartupConfig;
     private boolean wideWindow;
@@ -116,6 +122,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         mBinding.getRoot().addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> checkWindowShape(right - left, bottom - top));
         mBinding.navigation.setOnItemSelectedListener(this);
         setNavigation();
+        setupNavPill();
         PermissionUtil.requestFile(this, allGranted -> PermissionUtil.requestNotify(this));
         FollowingScheduler.ensurePeriodic(this);
         FollowingScheduler.enqueueDueNow(this);
@@ -298,12 +305,109 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         if (visible) {
             params.addRule(RelativeLayout.ABOVE, R.id.navigation);
             mBinding.navigation.setVisibility(View.VISIBLE);
+            mBinding.navWrap.setVisibility(View.VISIBLE);
         } else {
             params.removeRule(RelativeLayout.ABOVE);
             mBinding.navigation.setVisibility(View.GONE);
+            mBinding.navWrap.setVisibility(View.GONE);
         }
         mBinding.container.setLayoutParams(params);
         mBinding.getRoot().requestApplyInsets();
+    }
+
+    // ------------------------------------------------------------ nav pill
+
+    private void setupNavPill() {
+        mBinding.navWrap.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (right - left != oldRight - oldLeft) positionNavPill(false);
+        });
+        mBinding.navWrap.post(() -> positionNavPill(false));
+    }
+
+    /** Index of a menu item among the visible items, or -1 when hidden/absent. */
+    private int visibleNavIndex(int itemId) {
+        Menu menu = mBinding.navigation.getMenu();
+        int index = 0;
+        for (int i = 0; i < menu.size(); i++) {
+            MenuItem item = menu.getItem(i);
+            if (!item.isVisible()) continue;
+            if (item.getItemId() == itemId) return index;
+            index++;
+        }
+        return -1;
+    }
+
+    private int visibleNavCount() {
+        Menu menu = mBinding.navigation.getMenu();
+        int count = 0;
+        for (int i = 0; i < menu.size(); i++) if (menu.getItem(i).isVisible()) count++;
+        return count;
+    }
+
+    private void positionNavPill(boolean animate) {
+        if (mBinding == null) return;
+        View wrap = mBinding.navWrap;
+        View pill = mBinding.navPill;
+        if (wrap == null || pill == null) return;
+        int width = wrap.getWidth();
+        int count = visibleNavCount();
+        if (width <= 0 || count <= 0) return;
+        int itemWidth = width / count;
+        ViewGroup.LayoutParams params = pill.getLayoutParams();
+        if (params.width != itemWidth) {
+            params.width = itemWidth;
+            pill.setLayoutParams(params);
+        }
+        int index = visibleNavIndex(mBinding.navigation.getSelectedItemId());
+        if (index < 0) index = 0;
+        float target = index * itemWidth;
+        if (navPillAnimator != null) navPillAnimator.cancel();
+        if (animate) {
+            navPillAnimator = ObjectAnimator.ofFloat(pill, View.TRANSLATION_X, pill.getTranslationX(), target);
+            navPillAnimator.setDuration(420);
+            navPillAnimator.setInterpolator(new OvershootInterpolator(0.9f));
+            navPillAnimator.start();
+        } else {
+            pill.setTranslationX(target);
+        }
+    }
+
+    private void animateNavPillTo(int itemId) {
+        if (mBinding == null || mBinding.navWrap == null || mBinding.navPill == null) return;
+        if (mBinding.navWrap.getWidth() <= 0) {
+            positionNavPill(false);
+            return;
+        }
+        int count = visibleNavCount();
+        int index = visibleNavIndex(itemId);
+        if (count <= 0 || index < 0) return;
+        int itemWidth = mBinding.navWrap.getWidth() / count;
+        View pill = mBinding.navPill;
+        ViewGroup.LayoutParams params = pill.getLayoutParams();
+        if (params.width != itemWidth) {
+            params.width = itemWidth;
+            pill.setLayoutParams(params);
+        }
+        if (navPillAnimator != null) navPillAnimator.cancel();
+        navPillAnimator = ObjectAnimator.ofFloat(pill, View.TRANSLATION_X, pill.getTranslationX(), index * itemWidth);
+        navPillAnimator.setDuration(420);
+        navPillAnimator.setInterpolator(new OvershootInterpolator(0.9f));
+        navPillAnimator.start();
+        bounceNavIcon(itemId);
+    }
+
+    private void bounceNavIcon(int itemId) {
+        try {
+            View itemView = mBinding.navigation.findViewById(itemId);
+            if (itemView == null) return;
+            AnimatorSet bounce = new AnimatorSet();
+            bounce.playTogether(
+                    ObjectAnimator.ofFloat(itemView, View.SCALE_X, 1f, 1.18f, 1f),
+                    ObjectAnimator.ofFloat(itemView, View.SCALE_Y, 1f, 1.18f, 1f));
+            bounce.setDuration(300);
+            bounce.start();
+        } catch (Exception ignored) {
+        }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -332,19 +436,22 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     public boolean onNavigationItemSelected(@NonNull MenuItem item) {
         returnVodFromEnhance = false;
         setNavigationVisible(true);
-        if (item.getItemId() == R.id.setting) return changeFragment(1);
-        if (item.getItemId() == R.id.drama) return changeFragment(POSITION_DRAMA);
-        if (item.getItemId() == R.id.lab) {
+        boolean selected;
+        if (item.getItemId() == R.id.setting) selected = changeFragment(1);
+        else if (item.getItemId() == R.id.drama) selected = changeFragment(POSITION_DRAMA);
+        else if (item.getItemId() == R.id.lab) {
             LabActivity.start(this);
             return false;
-        }
-        if (item.getItemId() == R.id.vod) return changeFragment(0);
-        if (item.getItemId() == R.id.live) return openLive();
-        if (item.getItemId() == R.id.following) {
+        } else if (item.getItemId() == R.id.vod) selected = changeFragment(0);
+        else if (item.getItemId() == R.id.live) return openLive();
+        else if (item.getItemId() == R.id.following) {
             FollowingActivity.start(this, null);
             return false;
-        }
-        return false;
+        } else return false;
+        // The bar applies the selection right after this returns true, so
+        // the pill spring + icon bounce can start now.
+        if (selected) animateNavPillTo(item.getItemId());
+        return selected;
     }
 
     private void updateFollowingBadge() {
@@ -381,6 +488,7 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
         mBinding.navigation.setOnItemSelectedListener(null);
         mBinding.navigation.setSelectedItemId(itemId);
         mBinding.navigation.setOnItemSelectedListener(this);
+        if (mBinding.navWrap != null) mBinding.navWrap.post(() -> positionNavPill(false));
     }
 
     private boolean changeFragment(int position) {
@@ -396,6 +504,9 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
 
     private void refreshWebHomeChromeLayout() {
         if (mChrome != null) mChrome.refreshLayout();
+        // The chrome controller shows/hides the bar itself; keep the glass
+        // capsule layer behind it in sync.
+        if (mBinding != null && mBinding.navWrap != null) mBinding.navWrap.setVisibility(mBinding.navigation.getVisibility());
     }
 
     private void resetVodChrome() {

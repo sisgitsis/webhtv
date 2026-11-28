@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sliding selected-tab pill for the MiTao bottom navigation bar.
+     A lighter frosted capsule that springs between tabs (animated from
+     HomeActivity); it sits behind the transparent BottomNavigationView. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="24dp" />
+    <solid android:color="#33FFFFFF" />
+    <stroke
+        android:width="1dp"
+        android:color="#26FFFFFF" />
+</shape>

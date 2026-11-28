@@ -10,14 +10,14 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:gravity="center_horizontal"
-        android:orientation="vertical">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <!-- src swaps to @drawable/mitao_badge once the real badge PNG is in the repo -->
         <ImageView
             android:id="@+id/badge"
-            android:layout_width="120dp"
-            android:layout_height="84dp"
+            android:layout_width="96dp"
+            android:layout_height="67dp"
             android:contentDescription="@string/app_name"
             android:scaleType="fitCenter"
             android:src="@drawable/mitao_badge_fallback" />
@@ -26,7 +26,7 @@
             android:id="@+id/wordmark"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginStart="14dp"
             android:orientation="horizontal">
 
             <TextView
@@ -35,7 +35,7 @@
                 android:layout_height="wrap_content"
                 android:text="秘"
                 android:textColor="@android:color/white"
-                android:textSize="40sp"
+                android:textSize="36sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -44,7 +44,7 @@
                 android:layout_height="wrap_content"
                 android:text="桃"
                 android:textColor="@android:color/white"
-                android:textSize="40sp"
+                android:textSize="36sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -53,7 +53,7 @@
                 android:layout_height="wrap_content"
                 android:text="影"
                 android:textColor="@android:color/white"
-                android:textSize="40sp"
+                android:textSize="36sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -62,7 +62,7 @@
                 android:layout_height="wrap_content"
                 android:text="视"
                 android:textColor="@android:color/white"
-                android:textSize="40sp"
+                android:textSize="36sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
