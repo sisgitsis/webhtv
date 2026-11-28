@@ -1,0 +1,54 @@
+name: MiTao Cleanup
+
+# One-shot cleanup (run manually once): physically removes the cancelled
+# pure_live fusion module (dead code) and the band-aids that kept it
+# compiling, then commits the deletion back to main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Remove dead pure_live module
+        run: |
+          rm -rf app/src/mobile/java/com/fongmi/android/tv/live
+          rm -f app/src/mobile/res/drawable/ic_lp_platforms.xml
+          rm -f app/src/mobile/res/drawable/lp_*.xml
+          rm -f app/src/mobile/res/layout/lp_*.xml
+          python3 - <<'EOF'
+          import pathlib
+          for p in ["app/src/mobile/res/values/strings.xml",
+                    "app/src/mobile/res/values-zh-rCN/strings.xml",
+                    "app/src/mobile/res/values-zh-rTW/strings.xml"]:
+              f = pathlib.Path(p)
+              if not f.exists():
+                  continue
+              lines = f.read_text(encoding="utf-8").splitlines(keepends=True)
+              out = [l for l in lines if 'name="lp_' not in l and 'Restored lp_' not in l]
+              f.write_text("".join(out), encoding="utf-8")
+          g = pathlib.Path("app/build.gradle")
+          lines = g.read_text(encoding="utf-8").splitlines(keepends=True)
+          out = [l for l in lines
+                 if 'sourceSets.mobile.java.exclude' not in l
+                 and 'pure_live fusion module remains' not in l
+                 and 'unreachable dead code; exclude it' not in l]
+          g.write_text("".join(out), encoding="utf-8")
+          EOF
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to clean"
+            exit 0
+          fi
+          git commit -m "Remove dead pure_live module and its resources"
+          git push
