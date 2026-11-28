@@ -10,12 +10,14 @@
         android:layout_height="match_parent"
         android:layout_above="@+id/navigation" />
 
-    <!-- MiTao bottom bar: the BottomNavigationView itself carries the
-         frosted capsule background. The sliding selected-tab pill is added
-         as its first child from HomeActivity, so every layout change the
-         WebHomeChromeController applies to the bar (visibility, height,
-         inset padding) moves capsule, pill and items together. -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
+    <!-- MiTao bottom bar, custom-built to the design (no Material
+         BottomNavigationView: its menu view, built-in active indicator and
+         the chrome controller's inset handling kept fighting the design).
+         A frosted capsule; the first child is the sliding selected pill,
+         then four equal tabs with icon + label, all driven from
+         HomeActivity. The id stays "navigation": the container anchors
+         above it and WebHomeChromeController only uses View-level calls. -->
+    <FrameLayout
         android:id="@+id/navigation"
         android:layout_width="match_parent"
         android:layout_height="64dp"
@@ -24,11 +26,80 @@
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="14dp"
         android:background="@drawable/mitao_nav_background"
-        android:elevation="8dp"
-        app:itemActiveIndicatorColor="@android:color/transparent"
-        app:itemIconTint="@color/selector_nav"
-        app:itemTextColor="@color/selector_nav"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/menu_nav" />
+        android:elevation="8dp">
+
+        <View
+            android:id="@+id/navPill"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center_vertical|start"
+            android:background="@drawable/mitao_nav_pill" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/navTabVod"
+                style="@style/MitaoNavTab">
+
+                <ImageView
+                    android:id="@+id/navIconVod"
+                    style="@style/MitaoNavTabIcon"
+                    android:src="@drawable/ic_nav_vod" />
+
+                <TextView
+                    android:id="@+id/navLabelVod"
+                    style="@style/MitaoNavTabLabel"
+                    android:text="@string/nav_vod" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navTabDrama"
+                style="@style/MitaoNavTab">
+
+                <ImageView
+                    android:id="@+id/navIconDrama"
+                    style="@style/MitaoNavTabIcon"
+                    android:src="@drawable/ic_nav_drama" />
+
+                <TextView
+                    android:id="@+id/navLabelDrama"
+                    style="@style/MitaoNavTabLabel"
+                    android:text="@string/nav_drama" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navTabLive"
+                style="@style/MitaoNavTab">
+
+                <ImageView
+                    android:id="@+id/navIconLive"
+                    style="@style/MitaoNavTabIcon"
+                    android:src="@drawable/ic_nav_live" />
+
+                <TextView
+                    android:id="@+id/navLabelLive"
+                    style="@style/MitaoNavTabLabel"
+                    android:text="@string/nav_live" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/navTabSetting"
+                style="@style/MitaoNavTab">
+
+                <ImageView
+                    android:id="@+id/navIconSetting"
+                    style="@style/MitaoNavTabIcon"
+                    android:src="@drawable/ic_nav_setting" />
+
+                <TextView
+                    android:id="@+id/navLabelSetting"
+                    style="@style/MitaoNavTabLabel"
+                    android:text="@string/nav_setting" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
 
 </RelativeLayout>

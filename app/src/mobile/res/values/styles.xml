@@ -24,10 +24,26 @@
 
     <style name="Theme.App" parent="Theme.Base" />
 
-    <!-- MiTao bottom bar: hide the Material built-in active indicator; the
-         pill highlight comes from app:itemBackground instead. -->
-    <style name="MitaoNavActiveIndicator">
-        <item name="android:color">@android:color/transparent</item>
+    <!-- MiTao bottom bar tabs (custom bar in activity_home.xml). -->
+    <style name="MitaoNavTab">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="MitaoNavTabIcon">
+        <item name="android:layout_width">23dp</item>
+        <item name="android:layout_height">23dp</item>
+    </style>
+
+    <style name="MitaoNavTabLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textColor">#99FFFFFF</item>
+        <item name="android:textSize">11sp</item>
     </style>
 
     <style name="Theme.Crash" parent="Theme.Base">
