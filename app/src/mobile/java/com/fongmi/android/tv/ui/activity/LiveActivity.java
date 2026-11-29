@@ -1104,6 +1104,11 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         mBinding.control.top.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.getRoot().setVisibility(View.VISIBLE);
         if (mOsd != null) mOsd.setControlsVisible(true);
+        // Mirror VideoActivity: on mobile the control bar carries its own
+        // title/size, so suppress the OSD root while controls are up —
+        // without this the OSD forces the same channel name + resolution
+        // over the control bar's title (doubled text in screenshots).
+        if (mOsd != null) mOsd.setSuppressed(true);
         setR1Callback();
         hideInfo();
         hideWidgetOverlay();
@@ -1112,6 +1117,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     private void hideControl() {
         mBinding.control.getRoot().setVisibility(View.GONE);
         if (mOsd != null) mOsd.setControlsVisible(false);
+        if (mOsd != null) mOsd.setSuppressed(false);
         App.removeCallbacks(mR1);
     }
 

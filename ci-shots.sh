@@ -175,6 +175,11 @@ if tap_id nowCard; then
   sleep 1
   adb shell input keyevent BACK
   sleep 2
+  # Back on the list page: the playlist parse (~15-20s) has finished by
+  # now, so re-shoot it — the 04 shot above catches the page mid-load
+  # (blank dark) and never proves the content state.
+  sleep 3
+  shot 04d-live.png
 else
   echo "no nowCard: live player steps skipped (no subscription in emulator)"
 fi
@@ -199,6 +204,8 @@ sleep 1
 # the lower half (个性化与智能 / 数据与网络 groups + footer note) so
 # the whole page is checked against the design, not just the top. One
 # swipe only reached the 个性化与智能 group in round 7.
+adb shell input swipe 540 1600 540 500 300
+sleep 1
 adb shell input swipe 540 1600 540 500 300
 sleep 1
 adb shell input swipe 540 1600 540 500 300
