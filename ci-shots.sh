@@ -47,11 +47,11 @@ shot() {
 }
 
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-# Cold start under ARM translation is slow: at +4s only the system splash
-# (launcher icon on black) is visible. The splash animation runs ~2.7s once
-# the app draws (around +5s), so shoot it at +7s to catch a frame of the
-# badge animation, and the home at ~+13s.
-sleep 7
+# Cold start is faster than the first runs (round 3 already showed the home
+# at +7s): the app draws around +3-4s and the splash animation runs ~2.7s,
+# so shoot it at +5s to catch a frame of the badge animation; the home
+# follows at ~+11s.
+sleep 5
 shot 01-splash.png
 sleep 6
 shot 02-home.png
@@ -63,6 +63,19 @@ shot 03-drama.png
 tap_id navTabLive
 sleep 3
 shot 04-live.png
+# Live player controls auto-hide after 5s, so the ··· button is invisible
+# in 04. Tap the video area to show them, capture the top bar (with the
+# ··· button and the keep star), then open the ··· menu for a shot of it.
+# The outside tap afterwards dismisses the menu if it opened; the single
+# BACK then exits LiveActivity as before. All steps are best-effort.
+adb shell input tap 540 500
+sleep 1
+shot 04b-live-controls.png
+tap_id mitaoMore
+sleep 1
+shot 04c-live-more.png
+adb shell input tap 540 300
+sleep 1
 adb shell input keyevent BACK
 sleep 2
 
