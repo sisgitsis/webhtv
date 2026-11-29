@@ -14,6 +14,12 @@ echo "APK: $APK"
 # Chinese (zh-CN) strings like a real user's device.
 adb install -r -g "$APK" || exit 0
 adb shell cmd locale set-app-locales "$PKG" --locales zh-CN 2>/dev/null || true
+# Disable the soft keyboard for the run: seeding types a URL into the add
+# dialog with `adb shell input text`, and a popped-up keyboard can cover
+# the confirm button. `input text` injects key events directly, so it
+# still works with the IME disabled. The emulator is discarded after
+# the run, so there is nothing to re-enable.
+adb shell ime disable com.android.inputmethod.latin/.LatinIME 2>/dev/null || true
 
 tap_id() {
   local id="$1"
@@ -89,25 +95,51 @@ shot 01b-splash.png
 sleep 1
 shot 01c-splash.png
 sleep 4
+# Subscription seeding: the emulator starts with no interfaces, so the
+# content states (home/drama rows, live channels, both players) could
+# never be screenshotted. Add ka's real subscription through the new add
+# dialog itself (which also exercises that flow): My page -> add -> type
+# the URL -> confirm -> wait for the config fetch + parse. The emulator
+# is fresh every run, so the add is never a duplicate. If the fetch
+# fails, the walk still proceeds and the shots just show empty states.
+tap_id navTabSetting
+sleep 2
+tap_id addConfig
+sleep 2
+if tap_id inputUrl; then
+  adb shell input text 'https://clun.top/box.json'
+  sleep 1
+  # Tap a neutral spot (the 分类 label) to dismiss any keyboard, then
+  # confirm. Best-effort: the confirm tap retries three times.
+  adb shell input tap 100 1790
+  sleep 1
+  tap_id confirmBtn
+  echo "seed: subscription submitted, waiting for config load"
+  sleep 15
+else
+  echo "seed: add dialog did not open, continuing without subscription"
+fi
+tap_id navTabVod
+sleep 6
 shot 02-home.png
 
 tap_id navTabDrama
-sleep 3
+sleep 6
 shot 03-drama.png
 
 tap_id navTabLive
-sleep 3
+sleep 6
 shot 04-live.png
-# The live tab now lands on the channel-list page, not the player. Only
-# when a live source is configured (a nowCard exists) do we open a
-# channel and walk the player: controls auto-hide after 5s, so the ···
-# button is invisible in 04. Tap the video area to show them and capture
-# the top bar (with the ··· button and the keep star) while they are
-# fresh, then open the ··· menu with the wake-tap variant. The outside
-# tap afterwards dismisses the menu if it opened; the single BACK then
-# exits LiveActivity as before. Without a subscription the emulator has
-# no nowCard, so the player steps are skipped — the list page's empty
-# state is what 04 shows. All steps are best-effort.
+# The live tab now lands on the channel-list page, not the player. With
+# the seeded subscription a nowCard exists, so we open a channel and
+# walk the player: controls auto-hide after 5s, so the ··· button is
+# invisible in 04. Tap the video area to show them and capture the top
+# bar (with the ··· button and the keep star) while they are fresh, then
+# open the ··· menu with the wake-tap variant. The outside tap
+# afterwards dismisses the menu if it opened; the single BACK then exits
+# LiveActivity as before. If seeding failed there is no nowCard and the
+# player steps are skipped — the list page's empty state is what 04
+# shows. All steps are best-effort.
 if tap_id nowCard; then
   sleep 2
   adb shell input tap 540 500
@@ -135,6 +167,12 @@ sleep 2
 shot 05b-add-dialog.png
 tap_id closeBtn
 sleep 1
+# The My page is taller than the screen: scroll down and capture the
+# lower half (个性化与智能 / 数据与网络 groups + footer note) so the
+# whole page is checked against the design, not just the top.
+adb shell input swipe 540 1600 540 500 300
+sleep 1
+shot 05c-my-scrolled.png
 
 tap_id navTabVod
 sleep 2

@@ -85,7 +85,6 @@ public class MitaoDramaFragment extends BaseFragment {
     private String mLoadedKey = "";
     private int mRowGen;
     private int mHeroGen;
-    private boolean mConfigSeen;
     private boolean mStale;
     private ViewPager mHeroPager;
 
@@ -162,11 +161,16 @@ public class MitaoDramaFragment extends BaseFragment {
             mPendingRows = 0;
             mHeroSet = false;
             mAdapter.notifyDataSetChanged();
-            if (sites.isEmpty() && !mConfigSeen) showProgress();
-            else showEmpty();
+            // No drama sites: show the empty state, not the spinner. The
+            // spinner is only correct while a config load is actually in
+            // flight, and this fragment is only created when its tab is
+            // first tapped — seconds after startup, long after the load
+            // has settled. The old mConfigSeen gate waited for a NO_CONFIG
+            // event that was posted before this fragment existed, so the
+            // page spun forever with no subscription.
+            showEmpty();
             return;
         }
-        mConfigSeen = true;
         Site home = resolveDramaHome(vods);
         if (!home.getKey().equals(VodConfig.get().getHome().getKey())) {
             // setHome posts RefreshEvent.home(); the handler reloads again
@@ -324,7 +328,6 @@ public class MitaoDramaFragment extends BaseFragment {
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onRefreshEvent(RefreshEvent event) {
         if (event.getType() != RefreshEvent.Type.HOME) return;
-        mConfigSeen = true;
         if (isHidden()) {
             mStale = true;
             return;
@@ -335,7 +338,6 @@ public class MitaoDramaFragment extends BaseFragment {
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onStateEvent(StateEvent event) {
         if (event.type() != StateEvent.Type.NO_CONFIG) return;
-        mConfigSeen = true;
         if (!isHidden()) reload();
     }
 
