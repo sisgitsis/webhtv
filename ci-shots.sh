@@ -118,6 +118,14 @@ sleep 2
 tap_id navTabSetting
 sleep 3
 shot 05-my.png
+# Batch C: open the add-subscription sheet from the My page and capture
+# it (form + category chips + recommended list), then close it with the
+# x button so the walk continues on the My page. Best-effort.
+tap_id addConfig
+sleep 2
+shot 05b-add-dialog.png
+tap_id closeBtn
+sleep 1
 
 tap_id navTabVod
 sleep 2
