@@ -14,12 +14,13 @@ echo "APK: $APK"
 # Chinese (zh-CN) strings like a real user's device.
 adb install -r -g "$APK" || exit 0
 adb shell cmd locale set-app-locales "$PKG" --locales zh-CN 2>/dev/null || true
-# Disable the soft keyboard for the run: seeding types a URL into the add
-# dialog with `adb shell input text`, and a popped-up keyboard can cover
-# the confirm button. `input text` injects key events directly, so it
-# still works with the IME disabled. The emulator is discarded after
-# the run, so there is nothing to re-enable.
+# Disable the soft keyboards for the run: seeding may type a URL into
+# the add dialog, and a popped-up keyboard can cover the confirm button
+# (round 7's seed failed, most likely this way). `input text` injects
+# key events directly, so it still works with the IME disabled. The
+# emulator is discarded after the run, so there is nothing to re-enable.
 adb shell ime disable com.android.inputmethod.latin/.LatinIME 2>/dev/null || true
+adb shell ime disable com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME 2>/dev/null || true
 
 tap_id() {
   local id="$1"
@@ -98,27 +99,45 @@ sleep 4
 # Subscription seeding: the emulator starts with no interfaces, so the
 # content states (home/drama rows, live channels, both players) could
 # never be screenshotted. Add ka's real subscription through the new add
-# dialog itself (which also exercises that flow): My page -> add -> type
-# the URL -> confirm -> wait for the config fetch + parse. The emulator
-# is fresh every run, so the add is never a duplicate. If the fetch
-# fails, the walk still proceeds and the shots just show empty states.
+# dialog itself (which also exercises that flow). Primary path: expand
+# the recommended list and tap the first row's "+" (Clun自用) — no
+# typing, no soft keyboard involved. Fallback: type the URL and confirm
+# (round 7's typed seed failed, most likely a keyboard covering the
+# confirm button, so the coordinate tap that probably dismissed the
+# sheet is gone). The emulator is fresh every run, so the add is never
+# a duplicate. After the attempt, capture a check shot + the current
+# hierarchy so a failed seed is diagnosable from the artifacts.
 tap_id navTabSetting
 sleep 2
 tap_id addConfig
 sleep 2
-if tap_id inputUrl; then
+SEEDED=0
+if tap_id recToggle; then
+  sleep 1
+  if tap_id recAdd; then
+    SEEDED=1
+    echo "seed: added Clun自用 via recommended row"
+  fi
+fi
+if [ "$SEEDED" = "0" ] && tap_id inputUrl; then
   adb shell input text 'https://clun.top/box.json'
   sleep 1
-  # Tap a neutral spot (the 分类 label) to dismiss any keyboard, then
-  # confirm. Best-effort: the confirm tap retries three times.
-  adb shell input tap 100 1790
-  sleep 1
-  tap_id confirmBtn
-  echo "seed: subscription submitted, waiting for config load"
-  sleep 15
-else
-  echo "seed: add dialog did not open, continuing without subscription"
+  if tap_id confirmBtn; then
+    SEEDED=1
+    echo "seed: subscription submitted via typed URL"
+  fi
 fi
+if [ "$SEEDED" = "0" ]; then
+  echo "seed: FAILED to add subscription, continuing without it"
+fi
+# The recommended-row path leaves the dialog open (the typed path
+# dismisses itself); close it either way so the wait and the walk
+# happen on the page behind it, not on the sheet.
+tap_id closeBtn || true
+sleep 15
+shot 02-seed-check.png
+adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
+adb exec-out cat /sdcard/dump.xml > shots/seed-dump.xml 2>/dev/null
 tap_id navTabVod
 sleep 6
 shot 02-home.png
@@ -167,9 +186,12 @@ sleep 2
 shot 05b-add-dialog.png
 tap_id closeBtn
 sleep 1
-# The My page is taller than the screen: scroll down and capture the
-# lower half (个性化与智能 / 数据与网络 groups + footer note) so the
-# whole page is checked against the design, not just the top.
+# The My page is taller than the screen: scroll down twice and capture
+# the lower half (个性化与智能 / 数据与网络 groups + footer note) so
+# the whole page is checked against the design, not just the top. One
+# swipe only reached the 个性化与智能 group in round 7.
+adb shell input swipe 540 1600 540 500 300
+sleep 1
 adb shell input swipe 540 1600 540 500 300
 sleep 1
 shot 05c-my-scrolled.png

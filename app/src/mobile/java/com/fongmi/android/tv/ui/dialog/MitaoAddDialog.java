@@ -222,6 +222,7 @@ public class MitaoAddDialog extends DialogFragment {
         row.addView(texts);
 
         TextView plus = new TextView(requireContext());
+        plus.setId(R.id.recAdd);
         int size = (int) (30 * density);
         plus.setLayoutParams(new LinearLayoutCompat.LayoutParams(size, size));
         plus.setBackgroundResource(R.drawable.shape_mitao_follow_pill);

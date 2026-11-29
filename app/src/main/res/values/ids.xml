@@ -3,4 +3,9 @@
     <item name="tmdb_episode_still_request_key" type="id" />
     <item name="update_fullscreen_inset" type="id" />
     <item name="loadHost" type="id" />
+    <!-- MiTao: the "+" button of a recommended-interface row in the add
+         dialog (built in code, one per row, first row = Clun自用). The
+         verify script taps it by id to seed a subscription without
+         typing, so no soft keyboard is involved. -->
+    <item name="recAdd" type="id" />
 </resources>
