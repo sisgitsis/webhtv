@@ -135,6 +135,7 @@ import com.fongmi.android.tv.setting.PlaybackExperimentSetting;
 import com.fongmi.android.tv.setting.PreloadSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.FlagSwitchPlaybackPolicy;
+import com.fongmi.android.tv.ui.dialog.MitaoMoreDialog;
 import com.fongmi.android.tv.ui.dialog.MitaoShareDialog;
 import com.fongmi.android.tv.ui.dialog.PlayerKernelDialog;
 import com.fongmi.android.tv.ui.dialog.PlaybackSpeedDialog;
@@ -630,6 +631,7 @@ private int mAudioBackgroundRandomNonce;
     private ViewGroup mShortDramaControlDock;
     private boolean shortDramaControlsDocked;
     private boolean shortDramaSession;
+    private boolean mMitaoMuted;
     /** setQualityVisible 最近一次的结论，供短剧 dock 图标复用，避免两个真值来源。 */
     private boolean mQualityVisible;
 
@@ -1887,6 +1889,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.control.back.setOnClickListener(view -> onBack());
         mBinding.control.cast.setOnClickListener(guarded(this::onCast));
         mBinding.control.info.setOnClickListener(guarded(this::onInfo));
+        mBinding.control.mitaoMore.setOnClickListener(view -> onMitaoMore());
         mBinding.control.keep.setOnClickListener(view -> onKeep());
         mBinding.control.nightMode.setOnClickListener(view -> toggleNightMode());
         mBinding.control.osdDiagnostics.setOnClickListener(view -> onOsdDiagnostics());
@@ -1903,6 +1906,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.control.shortDramaQuality.setOnClickListener(guarded(this::onQuality));
         mBinding.control.shortDramaEpisodes.setOnClickListener(guarded(this::onEpisodes));
         mBinding.control.shortDramaShare.setOnClickListener(view -> onShare(mBinding.control.title.getText()));
+        mBinding.control.shortDramaFollow.setOnClickListener(view -> onFollowing());
         mBinding.control.action.text.setOnClickListener(guardedView(this::onTrack));
         mBinding.control.action.audio.setOnClickListener(guardedView(this::onTrack));
         mBinding.control.action.video.setOnClickListener(guardedView(this::onTrack));
@@ -4238,6 +4242,31 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         markPlaybackExiting();
         saveHistory(true);
         finishPlayback();
+    }
+
+    private void onMitaoMore() {
+        MitaoMoreDialog.show(this, new MitaoMoreDialog.Listener() {
+            @Override
+            public void onCast() {
+                VideoActivity.this.onCast();
+            }
+
+            @Override
+            public void onShare() {
+                VideoActivity.this.onShare(mBinding.control.title.getText());
+            }
+
+            @Override
+            public void onPiP() {
+                VideoActivity.this.onPiP();
+            }
+
+            @Override
+            public void onMuteToggle(boolean muted) {
+                mMitaoMuted = muted;
+                player().getPlayer().setVolume(muted ? 0f : 1f);
+            }
+        }, mMitaoMuted);
     }
 
     private void onCast() {
@@ -6812,6 +6841,8 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.following.setEnabled(true);
         mBinding.following.setSelected(followed);
         mBinding.following.setText(followed ? R.string.following_added : R.string.following_add);
+        mBinding.control.shortDramaFollowLabel.setText(followed ? R.string.following_added : R.string.mitao_follow);
+        mBinding.control.shortDramaFollowLabel.setBackgroundTintList(followed ? ColorStateList.valueOf(0xFF5A5A5A) : null);
         if (mTmdbHeaderView != null) {
             mTmdbHeaderView.setFollowingVisible(eligible);
             mTmdbHeaderView.setFollowingSelected(followed);
@@ -10103,6 +10134,8 @@ private void checkOrientation() {
         mBinding.control.shortDramaChangeSource.setVisibility(View.VISIBLE);
         mBinding.control.shortDramaEpisodes.setVisibility(View.VISIBLE);
         mBinding.control.shortDramaShare.setVisibility(View.VISIBLE);
+        mBinding.control.shortDramaFollow.setVisibility(View.VISIBLE);
+        if (mVod != null) ImgUtil.load(mVod.getName(), mVod.getPic(), mBinding.control.shortDramaFollowCover);
         // 画质仍受站点是否返回多地址约束（避免弹出只有一个选项的面板）。这里直接复用
         // setQualityVisible 记下的结果，不再自行推导 Result：那些以 false 显式收起画质的
         // 调用点（如未选中集数、切线路重置）与 Result.isMulti() 结论并不一致，
@@ -10129,6 +10162,7 @@ private void checkOrientation() {
         mBinding.control.shortDramaQuality.setVisibility(View.GONE);
         mBinding.control.shortDramaEpisodes.setVisibility(View.GONE);
         mBinding.control.shortDramaShare.setVisibility(View.GONE);
+        mBinding.control.shortDramaFollow.setVisibility(View.GONE);
         // 先全部摘下再按记录索引升序插回：同一容器有多个搬迁项时（cast/keep/换源/画质/选集/设置同属顶部栏），
         // 按声明顺序逐个插入会让后来者挤掉前者的位置，且 PlayerButtonSetting.applyOrder 可能已重排过容器，
         // 声明顺序不保证等于索引升序。升序插入与「摘下前的原始索引」语义一致。
@@ -10184,6 +10218,7 @@ private void checkOrientation() {
      */
     private View[] getShortDramaControlViews() {
         return new View[]{
+                mBinding.control.shortDramaFollow,
                 mBinding.control.cast,
                 mBinding.control.keep,
                 mBinding.control.shortDramaShare,

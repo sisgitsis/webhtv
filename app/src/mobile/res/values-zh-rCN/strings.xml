@@ -146,6 +146,7 @@
     <string name="mitao_share_not_installed">未安装%1$s</string>
     <string name="mitao_share_action">分享</string>
     <string name="mitao_more_pip">悬窗</string>
+    <string name="mitao_follow">追更</string>
     <string name="mitao_more_mute">静音</string>
     <string name="mitao_more_unmute">取消静音</string>
     <string name="mitao_more_on">开</string>

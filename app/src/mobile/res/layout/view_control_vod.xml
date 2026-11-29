@@ -101,6 +101,14 @@
                 android:src="@drawable/ic_control_info" />
 
             <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/mitaoMore"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:scaleType="center"
+                android:src="@drawable/ic_action_more" />
+
+            <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/osdDiagnostics"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
@@ -206,6 +214,39 @@
                 android:src="@drawable/ic_action_share"
                 android:visibility="gone"
                 tools:visibility="visible" />
+
+            <!-- MiTao design: top of the short-drama rail — circular cover of
+                 the playing drama with a 追更 pill across its lower part. -->
+            <FrameLayout
+                android:id="@+id/shortDramaFollow"
+                android:layout_width="48dp"
+                android:layout_height="52dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/shortDramaFollowCover"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="top|center_horizontal"
+                    android:scaleType="centerCrop"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.WebHTV.AudioCover" />
+
+                <TextView
+                    android:id="@+id/shortDramaFollowLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|center_horizontal"
+                    android:background="@drawable/shape_mitao_follow_pill"
+                    android:paddingStart="7dp"
+                    android:paddingTop="1dp"
+                    android:paddingEnd="7dp"
+                    android:paddingBottom="1dp"
+                    android:text="@string/mitao_follow"
+                    android:textColor="@android:color/white"
+                    android:textSize="9sp" />
+
+            </FrameLayout>
 
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.appcompat.widget.LinearLayoutCompat>

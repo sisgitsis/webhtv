@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Root pinned to the MiTao home dark tone: the system bars are
+     transparent, and without this the light wallpaper showed through as a
+     purple strip above the home content and below the nav capsule. -->
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="#121118">
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/container"

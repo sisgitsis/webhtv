@@ -77,6 +77,14 @@
                 android:scaleType="center"
                 android:src="@drawable/ic_control_info" />
 
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/mitaoMore"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:scaleType="center"
+                android:src="@drawable/ic_action_more" />
+
             <!-- MiTao design: favorite star for the current channel sits in
                  the control bar (the design's speaker slot); mute lives in
                  the player menu instead of a speaker button. -->

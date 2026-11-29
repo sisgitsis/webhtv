@@ -47,10 +47,11 @@ shot() {
 }
 
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-# Cold start under ARM translation is slow: at +2s only the system splash
-# (launcher icon) is visible. The splash animation runs ~2.7s once the app
-# draws, so shoot it at +4s and the home at ~+10s.
-sleep 4
+# Cold start under ARM translation is slow: at +4s only the system splash
+# (launcher icon on black) is visible. The splash animation runs ~2.7s once
+# the app draws (around +5s), so shoot it at +7s to catch a frame of the
+# badge animation, and the home at ~+13s.
+sleep 7
 shot 01-splash.png
 sleep 6
 shot 02-home.png

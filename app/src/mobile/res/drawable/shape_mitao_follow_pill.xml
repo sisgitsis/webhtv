@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MiTao short-drama rail: fully-rounded pill across the cover's lower
+     part. Red while not followed; the followed state is applied as a gray
+     background tint from VideoActivity.applyFollowingButtonState. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="999dp" />
+    <solid android:color="#E50914" />
+</shape>

@@ -85,6 +85,7 @@ import com.fongmi.android.tv.ui.custom.CustomKeyDown;
 import com.fongmi.android.tv.ui.custom.CustomSeekView;
 import com.fongmi.android.tv.ui.custom.PlayerOsdController;
 import com.fongmi.android.tv.ui.dialog.CastDialog;
+import com.fongmi.android.tv.ui.dialog.MitaoMoreDialog;
 import com.fongmi.android.tv.ui.dialog.MitaoShareDialog;
 import com.fongmi.android.tv.ui.dialog.PlaybackSpeedDialog;
 import com.fongmi.android.tv.ui.dialog.HistoryDialog;
@@ -332,6 +333,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         mBinding.control.back.setOnClickListener(view -> onBack());
         mBinding.control.cast.setOnClickListener(view -> onCast());
         mBinding.control.info.setOnClickListener(view -> onInfo());
+        mBinding.control.mitaoMore.setOnClickListener(view -> onMitaoMore());
         mBinding.control.keep.setOnClickListener(view -> onKeepToggle());
         mBinding.control.osdDiagnostics.setOnClickListener(view -> onPlayParams());
         mBinding.control.play.setOnClickListener(view -> checkPlay());
@@ -678,6 +680,33 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         else stopPlayback();
         if (isTaskRoot()) startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
         finish();
+    }
+
+    private boolean mMitaoMuted;
+
+    private void onMitaoMore() {
+        MitaoMoreDialog.show(this, new MitaoMoreDialog.Listener() {
+            @Override
+            public void onCast() {
+                LiveActivity.this.onCast();
+            }
+
+            @Override
+            public void onShare() {
+                LiveActivity.this.onShare(mBinding.control.title.getText());
+            }
+
+            @Override
+            public void onPiP() {
+                LiveActivity.this.onPiP();
+            }
+
+            @Override
+            public void onMuteToggle(boolean muted) {
+                mMitaoMuted = muted;
+                player().getPlayer().setVolume(muted ? 0f : 1f);
+            }
+        }, mMitaoMuted);
     }
 
     private void onCast() {
