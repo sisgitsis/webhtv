@@ -1902,6 +1902,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.control.shortDramaChangeSource.setOnClickListener(view -> onChange());
         mBinding.control.shortDramaQuality.setOnClickListener(guarded(this::onQuality));
         mBinding.control.shortDramaEpisodes.setOnClickListener(guarded(this::onEpisodes));
+        mBinding.control.shortDramaShare.setOnClickListener(view -> onShare(mBinding.control.title.getText()));
         mBinding.control.action.text.setOnClickListener(guardedView(this::onTrack));
         mBinding.control.action.audio.setOnClickListener(guardedView(this::onTrack));
         mBinding.control.action.video.setOnClickListener(guardedView(this::onTrack));
@@ -10101,6 +10102,7 @@ private void checkOrientation() {
         mBinding.control.info.setVisibility(View.GONE);
         mBinding.control.shortDramaChangeSource.setVisibility(View.VISIBLE);
         mBinding.control.shortDramaEpisodes.setVisibility(View.VISIBLE);
+        mBinding.control.shortDramaShare.setVisibility(View.VISIBLE);
         // 画质仍受站点是否返回多地址约束（避免弹出只有一个选项的面板）。这里直接复用
         // setQualityVisible 记下的结果，不再自行推导 Result：那些以 false 显式收起画质的
         // 调用点（如未选中集数、切线路重置）与 Result.isMulti() 结论并不一致，
@@ -10126,6 +10128,7 @@ private void checkOrientation() {
         mBinding.control.shortDramaChangeSource.setVisibility(View.GONE);
         mBinding.control.shortDramaQuality.setVisibility(View.GONE);
         mBinding.control.shortDramaEpisodes.setVisibility(View.GONE);
+        mBinding.control.shortDramaShare.setVisibility(View.GONE);
         // 先全部摘下再按记录索引升序插回：同一容器有多个搬迁项时（cast/keep/换源/画质/选集/设置同属顶部栏），
         // 按声明顺序逐个插入会让后来者挤掉前者的位置，且 PlayerButtonSetting.applyOrder 可能已重排过容器，
         // 声明顺序不保证等于索引升序。升序插入与「摘下前的原始索引」语义一致。
@@ -10183,6 +10186,7 @@ private void checkOrientation() {
         return new View[]{
                 mBinding.control.cast,
                 mBinding.control.keep,
+                mBinding.control.shortDramaShare,
                 mBinding.control.shortDramaChangeSource,
                 mBinding.control.shortDramaQuality,
                 mBinding.control.shortDramaEpisodes,

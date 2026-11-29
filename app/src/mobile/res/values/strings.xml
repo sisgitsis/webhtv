@@ -146,5 +146,10 @@
     <string name="mitao_share_not_installed">%1$s is not installed</string>
     <string name="mitao_share_action">Share</string>
     <string name="mitao_more_type">More %1$s</string>
+    <string name="mitao_more_pip">Picture-in-picture</string>
+    <string name="mitao_more_mute">Mute</string>
+    <string name="mitao_more_unmute">Unmute</string>
+    <string name="mitao_more_on">On</string>
+    <string name="mitao_more_off">Off</string>
 
 </resources>

@@ -196,6 +196,17 @@
                 android:visibility="gone"
                 tools:visibility="visible" />
 
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/shortDramaShare"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/mitao_share_action"
+                android:scaleType="center"
+                android:src="@drawable/ic_action_share"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
         </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.appcompat.widget.LinearLayoutCompat>
 

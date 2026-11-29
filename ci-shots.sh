@@ -9,7 +9,11 @@ PKG=com.mitao.player
 
 APK="$(find app/build/outputs/apk -name '*.apk' | head -1)"
 echo "APK: $APK"
-adb install -r "$APK" || exit 0
+# -g auto-grants runtime permissions (no notification-permission dialog
+# blocking the first screen) and the per-app locale makes the app render
+# Chinese (zh-CN) strings like a real user's device.
+adb install -r -g "$APK" || exit 0
+adb shell cmd locale set-app-locales "$PKG" --locales zh-CN 2>/dev/null || true
 
 tap_id() {
   local id="$1"
@@ -43,7 +47,10 @@ shot() {
 }
 
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-sleep 2
+# Cold start under ARM translation is slow: at +2s only the system splash
+# (launcher icon) is visible. The splash animation runs ~2.7s once the app
+# draws, so shoot it at +4s and the home at ~+10s.
+sleep 4
 shot 01-splash.png
 sleep 6
 shot 02-home.png
