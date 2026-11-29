@@ -46,14 +46,49 @@ shot() {
   ls -lh "shots/$1"
 }
 
+# Like tap_id, but the live player controls auto-hide after 5s and a slow
+# uiautomator dump can outlast that window (round 5 missed the ··· menu
+# this way). Re-tap the video area before each retry so the controls are
+# freshly shown when the dump runs. Only used for player-control ids.
+tap_id_wake() {
+  local id="$1"
+  for attempt in 1 2 3; do
+    adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
+    adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
+    local point
+    point="$(python3 - "$id" <<'PYEOF'
+import re, sys
+target = sys.argv[1]
+xml = open('/tmp/dump.xml', encoding='utf-8', errors='ignore').read()
+for m in re.finditer(r'resource-id="[^"]*:id/' + target + r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+    x1, y1, x2, y2 = map(int, m.groups())
+    print((x1 + x2) // 2, (y1 + y2) // 2)
+    break
+PYEOF
+)"
+    if [ -n "$point" ]; then
+      adb shell input tap $point
+      return 0
+    fi
+    adb shell input tap 540 500
+    sleep 1
+  done
+  echo "tap_id_wake: $id not found"
+  return 1
+}
+
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-# Cold start is faster than the first runs (round 3 showed the home at +7s,
-# round 4 already at +5s): the app draws around +2s and the splash
-# animation runs ~2.7s, so shoot it at +3s to catch a frame of the badge
-# animation; the home follows at ~+9s.
+# Cold start varies run to run: round 4 was already on the home at +5s,
+# round 5 still pre-draw (pure black) at +3s. The ~2.7s animation starts
+# when the app draws (roughly +2s to +4s), so bracket it with three shots
+# a second apart; the home follows at ~+9s.
 sleep 3
 shot 01-splash.png
-sleep 6
+sleep 1
+shot 01b-splash.png
+sleep 1
+shot 01c-splash.png
+sleep 4
 shot 02-home.png
 
 tap_id navTabDrama
@@ -64,14 +99,15 @@ tap_id navTabLive
 sleep 3
 shot 04-live.png
 # Live player controls auto-hide after 5s, so the ··· button is invisible
-# in 04. Tap the video area to show them, capture the top bar (with the
-# ··· button and the keep star), then open the ··· menu for a shot of it.
-# The outside tap afterwards dismisses the menu if it opened; the single
-# BACK then exits LiveActivity as before. All steps are best-effort.
+# in 04. Tap the video area to show them and capture the top bar (with
+# the ··· button and the keep star) while they are fresh, then open the
+# ··· menu with the wake-tap variant. The outside tap afterwards dismisses
+# the menu if it opened; the single BACK then exits LiveActivity as
+# before. All steps are best-effort.
 adb shell input tap 540 500
 sleep 1
 shot 04b-live-controls.png
-tap_id mitaoMore
+tap_id_wake mitaoMore
 sleep 1
 shot 04c-live-more.png
 adb shell input tap 540 300
