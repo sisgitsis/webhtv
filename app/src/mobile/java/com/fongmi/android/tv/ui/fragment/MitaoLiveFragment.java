@@ -27,6 +27,7 @@ import com.fongmi.android.tv.bean.Keep;
 import com.fongmi.android.tv.bean.Live;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.databinding.DialogMitaoSitePickerBinding;
+import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.databinding.FragmentMitaoLiveBinding;
 import com.fongmi.android.tv.databinding.ItemMitaoChannelBinding;
 import com.fongmi.android.tv.databinding.ItemMitaoSiteBinding;
@@ -37,6 +38,9 @@ import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Task;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
 
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -62,6 +66,7 @@ public class MitaoLiveFragment extends BaseFragment {
     private Channel mNowChannel;
     private ZoneId mZoneId = ZoneId.systemDefault();
     private int mGeneration;
+    private boolean mLiveLoading;
 
     // Switch-popup state, mirroring the home/drama pickers.
     private List<Site> mPickerSites = new ArrayList<>();
@@ -131,6 +136,30 @@ public class MitaoLiveFragment extends BaseFragment {
         if (groups.isEmpty()) {
             mNowChannel = null;
             mBinding.nowCard.setVisibility(View.GONE);
+            // The channels come from the home live's playlist, which is
+            // fetched lazily: LiveConfig may already know the lives but
+            // not have parsed the playlist yet (ensureLoaded is what
+            // upstream's LiveBrowse calls before showing channels). When
+            // live sites exist but no groups do, parse in the background
+            // and re-render when it lands instead of declaring "no
+            // source". Only when there really is no live source do we
+            // show the empty state.
+            if (!mLiveLoading && hasLiveSites()) {
+                mLiveLoading = true;
+                mBinding.empty.setVisibility(View.GONE);
+                Task.execute(() -> {
+                    try {
+                        LiveConfig.get().ensureLoaded();
+                    } catch (Throwable ignored) {
+                    }
+                    if (getActivity() == null) return;
+                    requireActivity().runOnUiThread(() -> {
+                        mLiveLoading = false;
+                        if (mBinding != null && !isHidden() && generation == mGeneration) refresh();
+                    });
+                });
+                return;
+            }
             mBinding.empty.setVisibility(View.VISIBLE);
             return;
         }
@@ -142,6 +171,16 @@ public class MitaoLiveFragment extends BaseFragment {
         addFavorites(groups, tiles);
         for (Group group : groups) addGroup(group, tiles);
         loadEpg(generation, tiles);
+    }
+
+    private boolean hasLiveSites() {
+        return !SiteClassifier.filter(VodConfig.get().getSites(), SiteClassifier.Kind.LIVE).isEmpty();
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onConfigEvent(ConfigEvent event) {
+        if (!event.isLive()) return;
+        if (!isHidden() && mBinding != null) refresh();
     }
 
     /**

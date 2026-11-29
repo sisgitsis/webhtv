@@ -143,11 +143,15 @@ sleep 6
 shot 02-home.png
 
 tap_id navTabDrama
-sleep 6
+# The drama home site is a py spider whose first run under ARM
+# translation is slow (round 8's 6s wait only caught the spinner).
+sleep 15
 shot 03-drama.png
 
 tap_id navTabLive
-sleep 6
+# Same for the live playlist fetch (now parsed in the background by
+# the fragment itself on first open).
+sleep 15
 shot 04-live.png
 # The live tab now lands on the channel-list page, not the player. With
 # the seeded subscription a nowCard exists, so we open a channel and
@@ -174,6 +178,11 @@ if tap_id nowCard; then
 else
   echo "no nowCard: live player steps skipped (no subscription in emulator)"
 fi
+# Second look at the drama page: by now its spider has had ~40s total,
+# so a slow first load should have landed.
+tap_id navTabDrama
+sleep 3
+shot 03b-drama.png
 
 tap_id navTabSetting
 sleep 3
@@ -197,7 +206,8 @@ sleep 1
 shot 05c-my-scrolled.png
 
 tap_id navTabVod
-sleep 2
+# Round 8's 2s wait only caught the reload spinner.
+sleep 6
 shot 06-home-again.png
 
 adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1

@@ -40,7 +40,7 @@
         android:ellipsize="end"
         android:gravity="center"
         android:singleLine="true"
-        android:textColor="?attr/colorOnSurface"
+        android:textColor="#FFFFFFFF"
         android:textSize="12sp" />
 
 </LinearLayout>
