@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MiTao My page, built fresh from the approved design (2026-11-28):
+     brand header, subscription card with auto-classification stats,
+     favorites/history/following entries, and all original settings minus
+     the removed 资源 group. Page pinned dark like the MiTao home. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121118"
+    android:fillViewport="true">
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="24dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="110dp">
+
+        <!-- Brand header -->
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/badge"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:src="@drawable/mitao_badge_fallback" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_name"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/versionText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="#99FFFFFF"
+                    android:textSize="12sp" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <!-- Subscription card -->
+        <androidx.appcompat.widget.LinearLayoutCompat
+            style="@style/MitaoMyCard"
+            android:layout_marginTop="20dp"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/mitao_my_current_sub"
+                android:textColor="#99FFFFFF"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/configName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:textColor="#FFFFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/configStats"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="#B3FFFFFF"
+                android:textSize="12sp" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/addConfig"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/shape_mitao_follow_pill"
+                    android:paddingStart="16dp"
+                    android:paddingTop="7dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="7dp"
+                    android:text="@string/mitao_my_add_sub"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/manageConfig"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="18dp"
+                    android:paddingTop="7dp"
+                    android:paddingBottom="7dp"
+                    android:text="@string/mitao_my_manage"
+                    android:textColor="#B3FFFFFF"
+                    android:textSize="13sp" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <!-- Entries: favorites / history / following -->
+        <androidx.appcompat.widget.LinearLayoutCompat
+            style="@style/MitaoMyCard"
+            android:layout_marginTop="14dp">
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/entryKeep"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/mitao_my_keep" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/entryHistory"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/mitao_my_history" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/entryFollowing"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/mitao_my_following" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <!-- Settings: playback & content -->
+        <TextView
+            style="@style/MitaoMyGroupTitle"
+            android:text="@string/mitao_my_group_play" />
+
+        <androidx.appcompat.widget.LinearLayoutCompat style="@style/MitaoMyCard">
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowEnhance"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/setting_enhance" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowPlayer"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/setting_player" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowAd"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/setting_ad" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowDanmaku"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/setting_danmaku" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowSubtitle"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/setting_subtitle" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <!-- Settings: personalization & AI -->
+        <TextView
+            style="@style/MitaoMyGroupTitle"
+            android:text="@string/mitao_my_group_personal" />
+
+        <androidx.appcompat.widget.LinearLayoutCompat style="@style/MitaoMyCard">
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowTmdb"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/setting_tmdb" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowAi"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/setting_ai" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowAppearance"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/setting_appearance" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowPersonal"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/setting_personal" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <!-- Settings: data & network -->
+        <TextView
+            style="@style/MitaoMyGroupTitle"
+            android:text="@string/mitao_my_group_data" />
+
+        <androidx.appcompat.widget.LinearLayoutCompat style="@style/MitaoMyCard">
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowIncognito"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/setting_incognito" />
+
+                <TextView
+                    android:id="@+id/incognitoValue"
+                    style="@style/MitaoMyRowValue" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowDoh"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/setting_doh" />
+
+                <TextView
+                    android:id="@+id/dohValue"
+                    style="@style/MitaoMyRowValue" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowCache"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/setting_cache" />
+
+                <TextView
+                    android:id="@+id/cacheValue"
+                    style="@style/MitaoMyRowValue" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowBackup"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/setting_backup" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowRestore"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/setting_restore" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowAbout"
+                style="@style/MitaoMyRow">
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:text="@string/setting_about" />
+
+                <TextView
+                    android:id="@+id/aboutValue"
+                    style="@style/MitaoMyRowValue" />
+
+                <TextView style="@style/MitaoMyRowArrow" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+</ScrollView>
