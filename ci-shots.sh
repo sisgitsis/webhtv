@@ -98,22 +98,31 @@ shot 03-drama.png
 tap_id navTabLive
 sleep 3
 shot 04-live.png
-# Live player controls auto-hide after 5s, so the ··· button is invisible
-# in 04. Tap the video area to show them and capture the top bar (with
-# the ··· button and the keep star) while they are fresh, then open the
-# ··· menu with the wake-tap variant. The outside tap afterwards dismisses
-# the menu if it opened; the single BACK then exits LiveActivity as
-# before. All steps are best-effort.
-adb shell input tap 540 500
-sleep 1
-shot 04b-live-controls.png
-tap_id_wake mitaoMore
-sleep 1
-shot 04c-live-more.png
-adb shell input tap 540 300
-sleep 1
-adb shell input keyevent BACK
-sleep 2
+# The live tab now lands on the channel-list page, not the player. Only
+# when a live source is configured (a nowCard exists) do we open a
+# channel and walk the player: controls auto-hide after 5s, so the ···
+# button is invisible in 04. Tap the video area to show them and capture
+# the top bar (with the ··· button and the keep star) while they are
+# fresh, then open the ··· menu with the wake-tap variant. The outside
+# tap afterwards dismisses the menu if it opened; the single BACK then
+# exits LiveActivity as before. Without a subscription the emulator has
+# no nowCard, so the player steps are skipped — the list page's empty
+# state is what 04 shows. All steps are best-effort.
+if tap_id nowCard; then
+  sleep 2
+  adb shell input tap 540 500
+  sleep 1
+  shot 04b-live-controls.png
+  tap_id_wake mitaoMore
+  sleep 1
+  shot 04c-live-more.png
+  adb shell input tap 540 300
+  sleep 1
+  adb shell input keyevent BACK
+  sleep 2
+else
+  echo "no nowCard: live player steps skipped (no subscription in emulator)"
+fi
 
 tap_id navTabSetting
 sleep 3

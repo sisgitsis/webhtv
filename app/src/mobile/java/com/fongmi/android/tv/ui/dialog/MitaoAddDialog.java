@@ -65,7 +65,7 @@ public class MitaoAddDialog extends DialogFragment {
 
     private DialogMitaoAddBinding mBinding;
     private SiteClassifier.Kind mKind;
-    private boolean mRecOpen = true;
+    private boolean mRecOpen = false;
 
     public static void show(Fragment fragment) {
         new MitaoAddDialog().show(fragment.getChildFragmentManager(), "mitao_add");
@@ -185,6 +185,15 @@ public class MitaoAddDialog extends DialogFragment {
             mBinding.recList.addView(recommendedRow(item[0], item[1], density));
         }
         mBinding.recAllAdded.setVisibility(visible == 0 ? View.VISIBLE : View.GONE);
+        updateRecCount();
+    }
+
+    private void updateRecCount() {
+        int remaining = 0;
+        for (int i = 0; i < mBinding.recList.getChildCount(); i++) {
+            if (mBinding.recList.getChildAt(i).getVisibility() == View.VISIBLE) remaining++;
+        }
+        mBinding.recCount.setText(getString(R.string.mitao_add_count, remaining));
     }
 
     private View recommendedRow(String name, String url, float density) {
@@ -223,6 +232,7 @@ public class MitaoAddDialog extends DialogFragment {
         plus.setOnClickListener(v -> {
             addConfig(url, name, null);
             row.setVisibility(View.GONE);
+            updateRecCount();
             if (allRowsGone()) mBinding.recAllAdded.setVisibility(View.VISIBLE);
         });
         row.addView(plus);

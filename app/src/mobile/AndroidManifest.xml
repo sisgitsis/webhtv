@@ -26,6 +26,13 @@
             android:theme="@style/Theme.Splash" />
 
         <activity
+            android:name=".ui.activity.MitaoLockActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Splash" />
+
+        <activity
             android:name=".ui.activity.HomeActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:exported="true"

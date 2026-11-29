@@ -54,6 +54,7 @@ import com.fongmi.android.tv.ui.fragment.SettingPersonalFragment;
 import com.fongmi.android.tv.ui.fragment.SettingPlayerFragment;
 import com.fongmi.android.tv.ui.fragment.SettingSubtitleFragment;
 import com.fongmi.android.tv.ui.fragment.MitaoDramaFragment;
+import com.fongmi.android.tv.ui.fragment.MitaoLiveFragment;
 import com.fongmi.android.tv.ui.fragment.MitaoHomeFragment;
 import com.fongmi.android.tv.ui.fragment.VodFragment;
 import com.fongmi.android.tv.utils.CrashRestartMode;
@@ -78,6 +79,7 @@ public class HomeActivity extends BaseActivity implements WebHomeChromeControlle
     public static final String EXTRA_NAV_POSITION = "nav_position";
     /** Fragment position of the MiTao short-drama tab (0..9 stay as they were). */
     public static final int POSITION_DRAMA = 10;
+    public static final int POSITION_LIVE = 11;
     private static final String STATE_RETURN_VOD_FROM_ENHANCE = "returnVodFromEnhance";
     private static final String STATE_CURRENT_POSITION = "currentPosition";
 
@@ -179,6 +181,7 @@ public class HomeActivity extends BaseActivity implements WebHomeChromeControlle
             case 8 -> SettingAiFragment.newInstance();
             case 9 -> SettingAdFragment.newInstance();
             case POSITION_DRAMA -> MitaoDramaFragment.newInstance();
+            case POSITION_LIVE -> MitaoLiveFragment.newInstance();
             default -> null;
         });
         if (savedInstanceState == null) change(0);
@@ -271,7 +274,7 @@ public class HomeActivity extends BaseActivity implements WebHomeChromeControlle
     public void change(int position) {
         if (position != 3) returnVodFromEnhance = false;
         setNavigationVisible(true);
-        if (position < 2 || position == POSITION_DRAMA) selectNavigation(position);
+        if (position < 2 || position == POSITION_DRAMA || position == POSITION_LIVE) selectNavigation(position);
         else changeFragment(position);
     }
 
@@ -290,8 +293,8 @@ public class HomeActivity extends BaseActivity implements WebHomeChromeControlle
 
     // ------------------------------------------------------- MiTao nav bar
     // Custom 4-tab bar (see activity_home.xml): tab order is fixed —
-    // 0 首页 (fragment 0), 1 短剧 (POSITION_DRAMA), 2 直播 (LiveActivity,
-    // never a selection), 3 我的 (fragment 1).
+    // 0 首页 (fragment 0), 1 短剧 (POSITION_DRAMA), 2 直播 (POSITION_LIVE
+    // list page; the player opens from there), 3 我的 (fragment 1).
 
     private static final int NAV_COUNT = 4;
 
@@ -335,6 +338,7 @@ public class HomeActivity extends BaseActivity implements WebHomeChromeControlle
 
     private int navIndexForPosition(int position) {
         if (position == POSITION_DRAMA) return 1;
+        if (position == POSITION_LIVE) return 2;
         if (position == 1) return 3;
         return 0;
     }
@@ -349,7 +353,9 @@ public class HomeActivity extends BaseActivity implements WebHomeChromeControlle
             case 1 -> {
                 if (changeFragment(POSITION_DRAMA)) setSelectedNav(1, true);
             }
-            case 2 -> openLive();
+            case 2 -> {
+                if (changeFragment(POSITION_LIVE)) setSelectedNav(2, true);
+            }
             case 3 -> {
                 if (changeFragment(1)) setSelectedNav(3, true);
             }

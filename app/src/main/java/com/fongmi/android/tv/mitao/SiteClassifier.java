@@ -112,4 +112,22 @@ public final class SiteClassifier {
         if (site == null) return;
         Prefers.put(KEY_DRAMA_HOME, site.getKey());
     }
+
+    private static final String KEY_LIVE_HOME = "mitao_live_home";
+
+    /** The site currently selected for the live tab. */
+    public static Site getLiveHome(List<Site> sites) {
+        List<Site> lives = filter(sites, Kind.LIVE);
+        if (lives.isEmpty()) return null;
+        String key = Prefers.getString(KEY_LIVE_HOME);
+        if (key != null) {
+            for (Site site : lives) if (site.getKey().equals(key)) return site;
+        }
+        return lives.get(0);
+    }
+
+    public static void setLiveHome(Site site) {
+        if (site == null) return;
+        Prefers.put(KEY_LIVE_HOME, site.getKey());
+    }
 }

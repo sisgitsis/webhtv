@@ -19,6 +19,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.fongmi.android.tv.R;
+import com.fongmi.android.tv.mitao.MitaoAppLock;
 import com.fongmi.android.tv.utils.ResUtil;
 
 import java.util.ArrayList;
@@ -40,6 +41,8 @@ public class SplashActivity extends AppCompatActivity {
     private View group;
     private AnimatorSet animatorSet;
     private boolean navigated;
+    private boolean lockLaunched;
+    private boolean lockPassed;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -150,6 +153,13 @@ public class SplashActivity extends AppCompatActivity {
 
     private void navigate() {
         if (navigated || isFinishing()) return;
+        if (!lockPassed && MitaoAppLock.isEnabled()) {
+            if (!lockLaunched) {
+                lockLaunched = true;
+                startActivityForResult(new Intent(this, MitaoLockActivity.class), 42);
+            }
+            return;
+        }
         navigated = true;
         Intent intent = new Intent(this, HomeActivity.class);
         Intent source = getIntent();
@@ -157,6 +167,18 @@ public class SplashActivity extends AppCompatActivity {
         startActivity(intent);
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         finish();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != 42) return;
+        if (resultCode == RESULT_OK) {
+            lockPassed = true;
+            navigate();
+        } else {
+            finish();
+        }
     }
 
     @Override

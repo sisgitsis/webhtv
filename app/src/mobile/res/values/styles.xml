@@ -126,7 +126,7 @@
     <!-- MiTao My page (design-built): card rows on the pinned dark page. -->
     <style name="MitaoMyRow">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_height">56dp</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingStart">16dp</item>

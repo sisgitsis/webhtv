@@ -73,8 +73,12 @@ public class MitaoMyFragment extends BaseFragment implements ConfigListener {
         return (HomeActivity) requireActivity();
     }
 
-    private String getSwitch(boolean value) {
-        return getString(value ? R.string.setting_on : R.string.setting_off);
+    private String getThemeModeText() {
+        return switch (Setting.getThemeMode()) {
+            case 0 -> getString(R.string.setting_theme_mode_light);
+            case 1 -> getString(R.string.setting_theme_mode_dark);
+            default -> getString(R.string.setting_theme_mode_system);
+        };
     }
 
     @Override
@@ -88,19 +92,20 @@ public class MitaoMyFragment extends BaseFragment implements ConfigListener {
         int res = getResources().getIdentifier("mitao_badge", "drawable", requireContext().getPackageName());
         if (res != 0) mBinding.badge.setImageResource(res);
         mBinding.versionText.setText(getString(R.string.mitao_my_version, AppVersion.fullName()));
-        mBinding.aboutValue.setText(AppVersion.fullName());
+        mBinding.incognitoSwitch.setChecked(Setting.isIncognito());
         refreshConfigCard();
-        setOtherText();
+        setAppearanceText();
         setCacheText();
     }
 
     @Override
     protected void initEvent() {
         mBinding.addConfig.setOnClickListener(view -> MitaoAddDialog.show(this));
-        mBinding.manageConfig.setOnClickListener(view -> HistoryDialog.create().vod().manage().show(this));
+        mBinding.subRow.setOnClickListener(view -> HistoryDialog.create().vod().manage().show(this));
         mBinding.entryKeep.setOnClickListener(view -> KeepActivity.start(requireActivity()));
         mBinding.entryHistory.setOnClickListener(view -> HistoryActivity.start(requireActivity()));
         mBinding.entryFollowing.setOnClickListener(view -> FollowingActivity.start(requireContext()));
+        mBinding.entryLocal.setOnClickListener(view -> startActivity(new android.content.Intent(requireContext(), com.fongmi.android.tv.ui.activity.FileActivity.class)));
         mBinding.rowEnhance.setOnClickListener(view -> getRoot().change(3));
         mBinding.rowPlayer.setOnClickListener(view -> getRoot().change(2));
         mBinding.rowAd.setOnClickListener(view -> getRoot().change(9));
@@ -110,8 +115,11 @@ public class MitaoMyFragment extends BaseFragment implements ConfigListener {
         mBinding.rowAi.setOnClickListener(view -> getRoot().change(8));
         mBinding.rowAppearance.setOnClickListener(view -> AppearanceDialog.show(this));
         mBinding.rowPersonal.setOnClickListener(view -> getRoot().change(5));
-        mBinding.rowIncognito.setOnClickListener(this::setIncognito);
+        mBinding.incognitoSwitch.setOnCheckedChangeListener((button, checked) -> Setting.putIncognito(checked));
+        mBinding.rowIncognito.setOnClickListener(view -> mBinding.incognitoSwitch.toggle());
         mBinding.rowDoh.setOnClickListener(this::setDoh);
+        mBinding.rowAppLock.setOnClickListener(view -> com.fongmi.android.tv.ui.dialog.MitaoAppLockDialog.show(requireActivity()));
+        mBinding.rowUpdate.setOnClickListener(view -> Updater.create().start(requireActivity()));
         mBinding.rowCache.setOnClickListener(this::onCacheClear);
         mBinding.rowCache.setOnLongClickListener(this::onCacheManage);
         mBinding.rowBackup.setOnClickListener(this::onBackup);
@@ -122,12 +130,19 @@ public class MitaoMyFragment extends BaseFragment implements ConfigListener {
     private void refreshConfigCard() {
         if (mBinding == null) return;
         List<Site> sites = VodConfig.get().getSites();
-        if (sites == null || sites.isEmpty()) {
-            mBinding.configName.setText(R.string.mitao_my_no_sub);
-            mBinding.configStats.setText(R.string.mitao_my_stats_empty);
-            return;
-        }
-        mBinding.configName.setText(VodConfig.getDesc());
+        boolean empty = sites == null || sites.isEmpty();
+        mBinding.subRow.setVisibility(empty ? View.GONE : View.VISIBLE);
+        mBinding.emptyText.setVisibility(empty ? View.VISIBLE : View.GONE);
+        float density = getResources().getDisplayMetrics().density;
+        int padH = (int) ((empty ? 18 : 14) * density);
+        int padV = (int) ((empty ? 9 : 6) * density);
+        mBinding.addConfig.setPadding(padH, padV, padH, padV);
+        mBinding.addConfig.setTextSize(empty ? 14 : 13);
+        if (empty) return;
+        Config config = VodConfig.get().getConfig();
+        String name = config == null ? "" : config.getName();
+        mBinding.configName.setText(TextUtils.isEmpty(name) ? VodConfig.getDesc() : name);
+        mBinding.configUrl.setText(VodConfig.getUrl());
         Map<SiteClassifier.Kind, List<Site>> grouped = SiteClassifier.group(sites);
         mBinding.configStats.setText(getString(R.string.mitao_my_stats,
                 sites.size(),
@@ -142,9 +157,8 @@ public class MitaoMyFragment extends BaseFragment implements ConfigListener {
         return list == null ? 0 : list.size();
     }
 
-    private void setOtherText() {
-        mBinding.dohValue.setText(getDohList()[getDohIndex()]);
-        mBinding.incognitoValue.setText(getSwitch(Setting.isIncognito()));
+    private void setAppearanceText() {
+        mBinding.appearanceValue.setText(getThemeModeText());
     }
 
     private int getDohIndex() {
@@ -233,11 +247,6 @@ public class MitaoMyFragment extends BaseFragment implements ConfigListener {
         };
     }
 
-    private void setIncognito(View view) {
-        Setting.putIncognito(!Setting.isIncognito());
-        mBinding.incognitoValue.setText(getSwitch(Setting.isIncognito()));
-    }
-
     private void setDoh(View view) {
         ChoiceDialog.showSingle(this, R.string.setting_doh, getDohList(), getDohIndex(), which -> setDoh(VodConfig.get().getDoh().get(which)));
     }
@@ -245,7 +254,6 @@ public class MitaoMyFragment extends BaseFragment implements ConfigListener {
     private void setDoh(Doh doh) {
         OkHttp.dns().setDoh(doh);
         Setting.putDoh(doh.toString());
-        mBinding.dohValue.setText(doh.getName());
     }
 
     private void onCacheClear(View view) {
@@ -303,7 +311,7 @@ public class MitaoMyFragment extends BaseFragment implements ConfigListener {
                 @Override
                 public void success() {
                     Notify.show(R.string.restore_success);
-                    setOtherText();
+                    setAppearanceText();
                     refreshConfigCard();
                 }
 
@@ -332,6 +340,7 @@ public class MitaoMyFragment extends BaseFragment implements ConfigListener {
     public void onHiddenChanged(boolean hidden) {
         if (hidden) return;
         refreshConfigCard();
+        setAppearanceText();
         setCacheText();
     }
 

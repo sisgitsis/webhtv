@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- MiTao My page, built fresh from the approved design (2026-11-28):
      brand header, subscription card with auto-classification stats,
-     favorites/history/following entries, and all original settings minus
-     the removed 资源 group. Page pinned dark like the MiTao home. -->
+     common entries, and all original settings minus the removed 资源
+     group. Every row carries the design's icon tile; page pinned dark. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -62,83 +62,146 @@
         <androidx.appcompat.widget.LinearLayoutCompat
             style="@style/MitaoMyCard"
             android:layout_marginTop="20dp"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/mitao_my_current_sub"
-                android:textColor="#99FFFFFF"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/configName"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:ellipsize="end"
-                android:singleLine="true"
-                android:textColor="#FFFFFFFF"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/configStats"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="#B3FFFFFF"
-                android:textSize="12sp" />
+            android:padding="14dp">
 
             <androidx.appcompat.widget.LinearLayoutCompat
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/mitao_my_sub_manage"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/addConfig"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/shape_mitao_follow_pill"
-                    android:paddingStart="16dp"
-                    android:paddingTop="7dp"
-                    android:paddingEnd="16dp"
-                    android:paddingBottom="7dp"
-                    android:text="@string/mitao_my_add_sub"
+                    android:paddingStart="14dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="6dp"
+                    android:text="@string/mitao_my_add_btn"
                     android:textColor="#FFFFFFFF"
                     android:textSize="13sp" />
 
-                <TextView
-                    android:id="@+id/manageConfig"
-                    android:layout_width="wrap_content"
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <TextView
+                android:id="@+id/emptyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingTop="18dp"
+                android:paddingBottom="10dp"
+                android:text="@string/mitao_my_no_sub"
+                android:textColor="#99FFFFFF"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/subRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/shape_mitao_sub_row"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="12dp">
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_mitao_server"
+                    app:tint="#E6FFFFFF" />
+
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="18dp"
-                    android:paddingTop="7dp"
-                    android:paddingBottom="7dp"
-                    android:text="@string/mitao_my_manage"
-                    android:textColor="#B3FFFFFF"
-                    android:textSize="13sp" />
+                    android:layout_marginStart="11dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/configName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/configUrl"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:textColor="#99FFFFFF"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/configStats"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="#99FFFFFF"
+                        android:textSize="12sp" />
+
+                </androidx.appcompat.widget.LinearLayoutCompat>
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/configCheck"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="8dp"
+                    android:src="@drawable/ic_mitao_check"
+                    app:tint="#E50914" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
-        <!-- Entries: favorites / history / following -->
-        <androidx.appcompat.widget.LinearLayoutCompat
-            style="@style/MitaoMyCard"
-            android:layout_marginTop="14dp">
+        <!-- Common entries -->
+        <TextView
+            style="@style/MitaoMyGroupTitle"
+            android:text="@string/mitao_my_group_common" />
+
+        <androidx.appcompat.widget.LinearLayoutCompat style="@style/MitaoMyCard">
 
             <androidx.appcompat.widget.LinearLayoutCompat
                 android:id="@+id/entryKeep"
                 style="@style/MitaoMyRow">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_bookmark"
+                    app:tint="#E6FFFFFF" />
+
                 <TextView
                     style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
                     android:text="@string/mitao_my_keep" />
 
-                <TextView style="@style/MitaoMyRowArrow" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -148,11 +211,24 @@
                 android:id="@+id/entryHistory"
                 style="@style/MitaoMyRow">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_clock"
+                    app:tint="#E6FFFFFF" />
+
                 <TextView
                     style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
                     android:text="@string/mitao_my_history" />
 
-                <TextView style="@style/MitaoMyRowArrow" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -162,11 +238,51 @@
                 android:id="@+id/entryFollowing"
                 style="@style/MitaoMyRow">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_bell"
+                    app:tint="#E6FFFFFF" />
+
                 <TextView
                     style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
                     android:text="@string/mitao_my_following" />
 
-                <TextView style="@style/MitaoMyRowArrow" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/entryLocal"
+                style="@style/MitaoMyRow">
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_list"
+                    app:tint="#E6FFFFFF" />
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
+                    android:text="@string/mitao_my_local" />
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -183,11 +299,24 @@
                 android:id="@+id/rowEnhance"
                 style="@style/MitaoMyRow">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_bolt"
+                    app:tint="#E6FFFFFF" />
+
                 <TextView
                     style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
                     android:text="@string/setting_enhance" />
 
-                <TextView style="@style/MitaoMyRowArrow" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -197,11 +326,24 @@
                 android:id="@+id/rowPlayer"
                 style="@style/MitaoMyRow">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_tune"
+                    app:tint="#E6FFFFFF" />
+
                 <TextView
                     style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
                     android:text="@string/setting_player" />
 
-                <TextView style="@style/MitaoMyRowArrow" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -211,11 +353,43 @@
                 android:id="@+id/rowAd"
                 style="@style/MitaoMyRow">
 
-                <TextView
-                    style="@style/MitaoMyRowLabel"
-                    android:text="@string/setting_ad" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_shield"
+                    app:tint="#E6FFFFFF" />
 
-                <TextView style="@style/MitaoMyRowArrow" />
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="11dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/setting_ad"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:text="@string/setting_ad_summary"
+                        android:textColor="#80FFFFFF"
+                        android:textSize="11sp" />
+
+                </androidx.appcompat.widget.LinearLayoutCompat>
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -225,11 +399,24 @@
                 android:id="@+id/rowDanmaku"
                 style="@style/MitaoMyRow">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_comment"
+                    app:tint="#E6FFFFFF" />
+
                 <TextView
                     style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
                     android:text="@string/setting_danmaku" />
 
-                <TextView style="@style/MitaoMyRowArrow" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -239,11 +426,24 @@
                 android:id="@+id/rowSubtitle"
                 style="@style/MitaoMyRow">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_sub"
+                    app:tint="#E6FFFFFF" />
+
                 <TextView
                     style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
                     android:text="@string/setting_subtitle" />
 
-                <TextView style="@style/MitaoMyRowArrow" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -260,11 +460,24 @@
                 android:id="@+id/rowTmdb"
                 style="@style/MitaoMyRow">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_clap"
+                    app:tint="#E6FFFFFF" />
+
                 <TextView
                     style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
                     android:text="@string/setting_tmdb" />
 
-                <TextView style="@style/MitaoMyRowArrow" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -274,11 +487,24 @@
                 android:id="@+id/rowAi"
                 style="@style/MitaoMyRow">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_spark"
+                    app:tint="#E6FFFFFF" />
+
                 <TextView
                     style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
                     android:text="@string/setting_ai" />
 
-                <TextView style="@style/MitaoMyRowArrow" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -288,11 +514,29 @@
                 android:id="@+id/rowAppearance"
                 style="@style/MitaoMyRow">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_theme"
+                    app:tint="#E6FFFFFF" />
+
                 <TextView
                     style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
                     android:text="@string/setting_appearance" />
 
-                <TextView style="@style/MitaoMyRowArrow" />
+                <TextView
+                    android:id="@+id/appearanceValue"
+                    style="@style/MitaoMyRowValue" />
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginStart="8dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -302,11 +546,24 @@
                 android:id="@+id/rowPersonal"
                 style="@style/MitaoMyRow">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_user"
+                    app:tint="#E6FFFFFF" />
+
                 <TextView
                     style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
                     android:text="@string/setting_personal" />
 
-                <TextView style="@style/MitaoMyRowArrow" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -323,13 +580,25 @@
                 android:id="@+id/rowIncognito"
                 style="@style/MitaoMyRow">
 
-                <TextView
-                    style="@style/MitaoMyRowLabel"
-                    android:text="@string/setting_incognito" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_eyeoff"
+                    app:tint="#E6FFFFFF" />
 
                 <TextView
-                    android:id="@+id/incognitoValue"
-                    style="@style/MitaoMyRowValue" />
+                    style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
+                    android:text="@string/setting_incognito" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/incognitoSwitch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:thumbTint="@color/mitao_switch_thumb"
+                    app:trackTint="@color/mitao_switch_track" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -339,15 +608,70 @@
                 android:id="@+id/rowDoh"
                 style="@style/MitaoMyRow">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_link"
+                    app:tint="#E6FFFFFF" />
+
                 <TextView
                     style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
                     android:text="@string/setting_doh" />
 
-                <TextView
-                    android:id="@+id/dohValue"
-                    style="@style/MitaoMyRowValue" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
-                <TextView style="@style/MitaoMyRowArrow" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowAppLock"
+                style="@style/MitaoMyRow">
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_finger"
+                    app:tint="#E6FFFFFF" />
+
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="11dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/mitao_my_applock"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:text="@string/mitao_my_applock_sub"
+                        android:textColor="#80FFFFFF"
+                        android:textSize="11sp" />
+
+                </androidx.appcompat.widget.LinearLayoutCompat>
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -357,15 +681,29 @@
                 android:id="@+id/rowCache"
                 style="@style/MitaoMyRow">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_trash"
+                    app:tint="#E6FFFFFF" />
+
                 <TextView
                     style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
                     android:text="@string/setting_cache" />
 
                 <TextView
                     android:id="@+id/cacheValue"
                     style="@style/MitaoMyRowValue" />
 
-                <TextView style="@style/MitaoMyRowArrow" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginStart="8dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -375,11 +713,24 @@
                 android:id="@+id/rowBackup"
                 style="@style/MitaoMyRow">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_cloud"
+                    app:tint="#E6FFFFFF" />
+
                 <TextView
                     style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
                     android:text="@string/setting_backup" />
 
-                <TextView style="@style/MitaoMyRowArrow" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -389,11 +740,56 @@
                 android:id="@+id/rowRestore"
                 style="@style/MitaoMyRow">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_history"
+                    app:tint="#E6FFFFFF" />
+
                 <TextView
                     style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
                     android:text="@string/setting_restore" />
 
-                <TextView style="@style/MitaoMyRowArrow" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <View style="@style/MitaoMyDivider" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/rowUpdate"
+                style="@style/MitaoMyRow">
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_refresh"
+                    app:tint="#E6FFFFFF" />
+
+                <TextView
+                    style="@style/MitaoMyRowLabel"
+                    android:layout_marginStart="11dp"
+                    android:text="@string/mitao_my_update" />
+
+                <TextView
+                    style="@style/MitaoMyRowValue"
+                    android:text="@string/mitao_my_latest" />
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginStart="8dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -403,19 +799,37 @@
                 android:id="@+id/rowAbout"
                 style="@style/MitaoMyRow">
 
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/shape_mitao_icon_tile"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_info"
+                    app:tint="#E6FFFFFF" />
+
                 <TextView
                     style="@style/MitaoMyRowLabel"
-                    android:text="@string/setting_about" />
+                    android:layout_marginStart="11dp"
+                    android:text="@string/mitao_my_about" />
 
-                <TextView
-                    android:id="@+id/aboutValue"
-                    style="@style/MitaoMyRowValue" />
-
-                <TextView style="@style/MitaoMyRowArrow" />
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_mitao_chev"
+                    app:tint="#66FFFFFF" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
         </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:lineSpacingMultiplier="1.3"
+            android:text="@string/mitao_my_foot"
+            android:textColor="#66FFFFFF"
+            android:textSize="11sp" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 

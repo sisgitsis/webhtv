@@ -199,7 +199,8 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     @Override
     protected boolean customWall() {
-        return true;
+        // MiTao: the designed live player is dark; no wallpaper behind it.
+        return false;
     }
 
     @Override
