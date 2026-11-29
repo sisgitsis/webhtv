@@ -67,6 +67,7 @@ public class MitaoLiveFragment extends BaseFragment {
     private ZoneId mZoneId = ZoneId.systemDefault();
     private int mGeneration;
     private boolean mLiveLoading;
+    private List<Group> mGroups = new ArrayList<>();
 
     // Switch-popup state, mirroring the home/drama pickers.
     private List<Site> mPickerSites = new ArrayList<>();
@@ -132,6 +133,7 @@ public class MitaoLiveFragment extends BaseFragment {
                 if (!group.isHidden() && !group.isKeep() && !group.getChannel().isEmpty()) groups.add(group);
             }
         }
+        mGroups = groups;
         mBinding.groups.removeAllViews();
         if (groups.isEmpty()) {
             mNowChannel = null;
@@ -301,7 +303,21 @@ public class MitaoLiveFragment extends BaseFragment {
     }
 
     private void openChannel(Channel channel) {
-        LiveConfig.get().setKeep(channel);
+        // Parsed channels carry no back-reference to their group until
+        // upstream's Group accessor attaches it, and setKeep() calls
+        // channel.getGroup().isHidden() — tapping a channel with a null
+        // group crashed the app (NPE in LiveConfig.setKeep). Attach the
+        // group this channel was rendered from first; if it somehow has
+        // none, open the player anyway instead of crashing.
+        if (channel.getGroup() == null) {
+            for (Group group : mGroups) {
+                if (group.getChannel().contains(channel)) {
+                    channel.group(group);
+                    break;
+                }
+            }
+        }
+        if (channel.getGroup() != null) LiveConfig.get().setKeep(channel);
         LiveActivity.start(requireContext());
     }
 
