@@ -47,11 +47,11 @@ shot() {
 }
 
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-# Cold start is faster than the first runs (round 3 already showed the home
-# at +7s): the app draws around +3-4s and the splash animation runs ~2.7s,
-# so shoot it at +5s to catch a frame of the badge animation; the home
-# follows at ~+11s.
-sleep 5
+# Cold start is faster than the first runs (round 3 showed the home at +7s,
+# round 4 already at +5s): the app draws around +2s and the splash
+# animation runs ~2.7s, so shoot it at +3s to catch a frame of the badge
+# animation; the home follows at ~+9s.
+sleep 3
 shot 01-splash.png
 sleep 6
 shot 02-home.png

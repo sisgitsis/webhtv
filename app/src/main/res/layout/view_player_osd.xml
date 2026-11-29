@@ -34,11 +34,15 @@
             tools:text="片名 第 1 集&#10;3840 x 2160"
             tools:visibility="visible" />
 
+        <!-- MiTao: dropped below the player top bar — the live clock used to
+             sit in the same corner as the control icons and the MiTao keep
+             star drew over its last digits (round-4 screenshot 04b). -->
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/osdTopRight"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="top|end"
+            android:layout_marginTop="64dp"
             android:fontFeatureSettings="tnum"
             android:shadowColor="@color/webhtv_color_player_scrim"
             android:shadowDx="1.5"
