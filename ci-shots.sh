@@ -3,6 +3,10 @@
 # main screens and capture screenshots into shots/. Run by mitao-verify.yml
 # inside the android-emulator-runner script step. Never fails the job:
 # whatever was captured gets published for review.
+# NOTE 2026-11-30: the 74a5399 push of this file did not start any workflow
+# run (GitHub missed the push event); this comment-only change re-triggers
+# round 13. The 8s wait after opening a live channel is the only behaviour
+# change in this file.
 set -x
 mkdir -p shots
 PKG=com.mitao.player
