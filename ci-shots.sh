@@ -88,6 +88,42 @@ PYEOF
   return 1
 }
 
+# Open the live player's ··· menu and keep it open. Rounds 12/13 missed
+# it with a single wake+tap: the uiautomator dump takes 3-5s under ARM
+# translation while the controls auto-hide after 5s, so the tap landed
+# after the controls hid (and just toggled them back on). This loop
+# re-reads the actual state each round: if the menu marker (the dialog's
+# 投屏 row) is in the dump we are done; if the ··· button is in the dump
+# we tap it; otherwise we wake the controls and look again.
+open_live_menu() {
+  for attempt in 1 2 3 4; do
+    adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
+    adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
+    if grep -q '投屏' /tmp/dump.xml; then
+      echo "open_live_menu: menu open (attempt $attempt)"
+      return 0
+    fi
+    local point
+    point="$(python3 - <<'PYEOF'
+import re
+xml = open('/tmp/dump.xml', encoding='utf-8', errors='ignore').read()
+m = re.search(r'resource-id="[^"]*:id/mitaoMore"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+if m:
+    x1, y1, x2, y2 = map(int, m.groups())
+    print((x1 + x2) // 2, (y1 + y2) // 2)
+PYEOF
+)"
+    if [ -n "$point" ]; then
+      adb shell input tap $point
+    else
+      adb shell input tap 540 500
+    fi
+    sleep 1
+  done
+  echo "open_live_menu: menu not confirmed open"
+  return 1
+}
+
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
 # Cold start varies run to run: round 4 was already on the home at +5s,
 # round 5 still pre-draw (pure black) at +3s. The ~2.7s animation starts
@@ -176,8 +212,7 @@ if tap_id nowCard; then
   adb shell input tap 540 500
   sleep 1
   shot 04b-live-controls.png
-  tap_id_wake mitaoMore
-  sleep 1
+  open_live_menu
   shot 04c-live-more.png
   adb shell input tap 540 300
   sleep 1
@@ -224,6 +259,36 @@ tap_id navTabVod
 # Round 8's 2s wait only caught the reload spinner.
 sleep 6
 shot 06-home-again.png
+
+# Round 14 additions: three surfaces the walk never opened — the home
+# site picker, the VOD player and the short-drama player. All
+# best-effort: a missed tap just leaves the shot showing the page.
+tap_id switchSite
+sleep 2
+shot 09-site-picker.png
+adb shell input tap 540 300
+sleep 1
+# First poster of the first home row (geometry stable across rounds:
+# hero on top, first-row posters centred around y=1215).
+adb shell input tap 167 1215
+sleep 12
+adb shell input tap 540 500
+sleep 1
+shot 07-vod-player.png
+adb shell input swipe 540 1400 540 700 300
+sleep 1
+shot 07b-vod-episodes.png
+adb shell input keyevent BACK
+sleep 2
+tap_id navTabDrama
+sleep 3
+adb shell input tap 167 1215
+sleep 12
+adb shell input tap 540 500
+sleep 1
+shot 08-drama-player.png
+adb shell input keyevent BACK
+sleep 2
 
 adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
 adb exec-out cat /sdcard/dump.xml > shots/home-dump.xml 2>/dev/null
