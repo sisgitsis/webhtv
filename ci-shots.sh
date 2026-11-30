@@ -164,7 +164,11 @@ shot 04-live.png
 # player steps are skipped — the list page's empty state is what 04
 # shows. All steps are best-effort.
 if tap_id nowCard; then
-  sleep 2
+  # Give the stream time to actually start: in round 12 the player was
+  # still buffering 2s after the tap, so the wake tap could not show the
+  # controls and the ··· tap missed all three retries (the menu never
+  # opened). 8s is past the start in every run so far.
+  sleep 8
   adb shell input tap 540 500
   sleep 1
   shot 04b-live-controls.png
