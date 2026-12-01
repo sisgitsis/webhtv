@@ -417,7 +417,13 @@ adb shell input tap 540 500
 sleep 1
 if dump_grep 'shortDramaEpisodes'; then
   cp /tmp/dump.xml shots/drama-dump.xml 2>/dev/null || true
-  tap_id shortDramaEpisodes
+  # Round 19: tap_id was too slow — its own dump ate the 5s
+  # control window and the dock hid before the tap landed. Wake
+  # the controls again and tap the episodes button's known
+  # position (round 18 hierarchy: bounds [943,1394][1069,1520]).
+  adb shell input tap 540 500
+  sleep 1
+  adb shell input tap 1006 1457
   sleep 3
 fi
 shot 08c-drama-episodes.png
