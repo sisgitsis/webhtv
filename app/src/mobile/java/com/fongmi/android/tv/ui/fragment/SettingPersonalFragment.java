@@ -63,6 +63,9 @@ public class SettingPersonalFragment extends BaseFragment {
 
     @Override
     protected void initEvent() {
+        // MiTao design (SS11): back affordance on the subpage header -
+        // routes through HomeActivity.onBackInvoked back to the My tab.
+        mBinding.toolbar.setNavigationOnClickListener(view -> requireActivity().onBackPressed());
         mBinding.searchThread.setOnClickListener(this::setSearchThread);
         mBinding.following.setOnClickListener(this::setFollowing);
         mBinding.autoBackup.setOnClickListener(this::setAutoBackup);

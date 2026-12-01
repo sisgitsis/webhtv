@@ -1,5 +1,7 @@
 package com.fongmi.android.tv.ui.adapter;
 
+import android.media.MediaMetadataRetriever;
+import android.text.format.Formatter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,12 +10,17 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.AdapterFileBinding;
+import com.fongmi.android.tv.utils.Task;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class FileAdapter extends RecyclerView.Adapter<FileAdapter.ViewHolder> {
 
@@ -29,6 +36,77 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.ViewHolder> {
     private int visibleStart;
     private int visibleEnd;
     private boolean windowUpdatePending;
+
+    // MiTao design (§7): media rows show "size · duration"; durations are
+    // probed off the UI thread once per path and cached for the session.
+    private static final ConcurrentHashMap<String, String> DURATION_CACHE = new ConcurrentHashMap<>();
+    private static final Set<String> DURATION_PENDING = ConcurrentHashMap.newKeySet();
+
+    public static boolean isMedia(File file) {
+        String n = file.getName().toLowerCase(Locale.ROOT);
+        return n.endsWith(".mp4") || n.endsWith(".mkv") || n.endsWith(".avi") || n.endsWith(".mov")
+                || n.endsWith(".flv") || n.endsWith(".ts") || n.endsWith(".m3u8") || n.endsWith(".webm")
+                || n.endsWith(".rmvb") || n.endsWith(".mp3") || n.endsWith(".flac") || n.endsWith(".wav")
+                || n.endsWith(".aac") || n.endsWith(".ogg");
+    }
+
+    private void bindSub(ViewHolder holder, File file) {
+        if (file.isDirectory()) {
+            holder.binding.size.setVisibility(View.GONE);
+            return;
+        }
+        StringBuilder sub = new StringBuilder(Formatter.formatFileSize(holder.itemView.getContext(), file.length()));
+        if (isMedia(file)) {
+            String duration = DURATION_CACHE.get(file.getAbsolutePath());
+            if (duration != null) {
+                if (!duration.isEmpty()) sub.append(" · ").append(duration);
+            } else {
+                probeDuration(file);
+            }
+        }
+        holder.binding.size.setText(sub);
+        holder.binding.size.setVisibility(View.VISIBLE);
+    }
+
+    private void probeDuration(File file) {
+        String path = file.getAbsolutePath();
+        if (!DURATION_PENDING.add(path)) return;
+        Task.execute(() -> {
+            String duration = "";
+            MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+            try {
+                retriever.setDataSource(path);
+                String value = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+                if (value != null) duration = formatDuration(Long.parseLong(value));
+            } catch (Exception ignored) {
+            } finally {
+                try {
+                    retriever.release();
+                } catch (Exception ignored) {
+                }
+                DURATION_PENDING.remove(path);
+            }
+            DURATION_CACHE.put(path, duration);
+            if (!duration.isEmpty()) App.post(() -> refreshFile(file));
+        });
+    }
+
+    private void refreshFile(File file) {
+        int index = mItems.indexOf(file);
+        if (index < 0) return;
+        int adapterPosition = (selectDir ? index + 1 : index) - visibleStart;
+        if (adapterPosition >= 0 && adapterPosition < getItemCount()) notifyItemChanged(adapterPosition);
+    }
+
+    private static String formatDuration(long millis) {
+        long seconds = millis / 1000;
+        long hours = seconds / 3600;
+        long minutes = (seconds % 3600) / 60;
+        long rest = seconds % 60;
+        return hours > 0
+                ? String.format(Locale.ROOT, "%d:%02d:%02d", hours, minutes, rest)
+                : String.format(Locale.ROOT, "%02d:%02d", minutes, rest);
+    }
 
     public FileAdapter(OnClickListener listener) {
         this.mItems = new ArrayList<>();
@@ -80,6 +158,7 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.ViewHolder> {
         int itemPosition = visibleStart + position;
         if (selectDir && itemPosition == 0) {
             holder.binding.name.setText(R.string.lut_select_current_dir);
+            holder.binding.size.setVisibility(View.GONE);
             holder.binding.getRoot().setOnClickListener(v -> listener.onCurrentDirClick(dir));
             holder.binding.image.setImageResource(R.drawable.ic_folder);
             return;
@@ -87,7 +166,8 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.ViewHolder> {
         File file = mItems.get(selectDir ? itemPosition - 1 : itemPosition);
         holder.binding.name.setText(file.getName());
         holder.binding.getRoot().setOnClickListener(v -> listener.onItemClick(file));
-        holder.binding.image.setImageResource(file.isDirectory() ? R.drawable.ic_folder : R.drawable.ic_file);
+        holder.binding.image.setImageResource(file.isDirectory() ? R.drawable.ic_folder : isMedia(file) ? R.drawable.ic_mitao_play_tri : R.drawable.ic_file);
+        bindSub(holder, file);
     }
 
     private void expandWindow(RecyclerView recyclerView) {

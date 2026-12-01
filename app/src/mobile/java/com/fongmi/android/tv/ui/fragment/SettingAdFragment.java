@@ -49,6 +49,9 @@ public class SettingAdFragment extends BaseFragment {
 
     @Override
     protected void initEvent() {
+        // MiTao design (SS11): back affordance on the subpage header -
+        // routes through HomeActivity.onBackInvoked back to the My tab.
+        mBinding.toolbar.setNavigationOnClickListener(view -> requireActivity().onBackPressed());
         mBinding.adblock.setOnClickListener(this::setAdblock);
         mBinding.aiAdDetection.setOnClickListener(this::setAiAdDetection);
         mBinding.adRuleManage.setOnClickListener(view -> AdRuleManageDialog.create().show(requireActivity(), this::setText));

@@ -497,6 +497,26 @@
                             android:textSize="13sp"
                             tools:text="更新至第30集" />
 
+                        <!-- MiTao design: the title row ends with the
+                             「详情 ›」 capsule opening the detail page. -->
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/mitaoDetail"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:background="@drawable/mitao_chip"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:paddingStart="10dp"
+                            android:paddingTop="4dp"
+                            android:paddingEnd="8dp"
+                            android:paddingBottom="4dp"
+                            android:text="@string/mitao_detail_btn"
+                            android:textColor="@color/white"
+                            android:textSize="12.5sp"
+                            app:drawableEndCompat="@drawable/ic_mitao_chev"
+                            app:drawableTint="@color/white" />
+
                         </androidx.appcompat.widget.LinearLayoutCompat>
 
                     <com.google.android.material.textview.MaterialTextView

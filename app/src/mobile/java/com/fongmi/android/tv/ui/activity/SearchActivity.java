@@ -109,6 +109,12 @@ public class SearchActivity extends BaseActivity {
     }
 
     @Override
+    protected boolean customWall() {
+        // MiTao design: the search page sits on the pinned dark page.
+        return false;
+    }
+
+    @Override
     protected ViewBinding getBinding() {
         return ActivitySearchBinding.inflate(getLayoutInflater());
     }

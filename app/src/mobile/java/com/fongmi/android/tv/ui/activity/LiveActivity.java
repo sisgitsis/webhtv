@@ -87,7 +87,7 @@ import com.fongmi.android.tv.ui.custom.PlayerOsdController;
 import com.fongmi.android.tv.ui.dialog.CastDialog;
 import com.fongmi.android.tv.ui.dialog.MitaoMoreDialog;
 import com.fongmi.android.tv.ui.dialog.MitaoShareDialog;
-import com.fongmi.android.tv.ui.dialog.PlaybackSpeedDialog;
+import com.fongmi.android.tv.ui.dialog.MitaoSpeedDialog;
 import com.fongmi.android.tv.ui.dialog.HistoryDialog;
 import com.fongmi.android.tv.ui.dialog.InfoDialog;
 import com.fongmi.android.tv.ui.dialog.LiveControlDialog;
@@ -917,7 +917,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
 
     private void onSpeed() {
         if (!player().isVod()) return;
-        PlaybackSpeedDialog.show(this, player().getSpeed(), speed -> {
+        MitaoSpeedDialog.show(this, mBinding.control.action.speed, player().getSpeed(), speed -> {
             if (!isServiceReady() || !isOwner() || !player().isVod()) return;
             mBinding.control.action.speed.setText(player().setSpeed(speed));
             PlayerSetting.putDefaultSpeed(player().getSpeed());

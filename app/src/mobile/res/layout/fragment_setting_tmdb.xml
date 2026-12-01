@@ -10,6 +10,7 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
+        app:navigationIcon="@drawable/ic_mitao_back"
         app:navigationIconTint="@android:color/white"
         app:title="@string/setting_tmdb"
         app:titleTextAppearance="@style/ToolbarTextAppearance" />

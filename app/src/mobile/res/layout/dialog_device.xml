@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@drawable/shape_mitao_sheet_bg"
     android:orientation="vertical">
 
     <androidx.appcompat.widget.LinearLayoutCompat
@@ -20,8 +21,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="@string/device_select"
-            android:textColor="?attr/colorOnSurface"
+            android:text="@string/mitao_cast_title"
+            android:textColor="#FFFFFF"
             android:textSize="16sp" />
 
         <androidx.appcompat.widget.AppCompatImageView
@@ -63,9 +64,32 @@
         android:clipToPadding="false"
         android:overScrollMode="never"
         android:paddingHorizontal="24dp"
-        android:paddingBottom="24dp"
         android:visibility="gone"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         tools:listitem="@layout/adapter_device" />
+
+    <!-- MiTao design (§10): the searching footer stays under the rows. -->
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="24dp">
+
+        <ProgressBar
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:indeterminateTint="#99FFFFFF" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="@string/mitao_cast_searching"
+            android:textColor="#99FFFFFF"
+            android:textSize="12.5sp" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
 
 </androidx.appcompat.widget.LinearLayoutCompat>

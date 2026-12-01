@@ -85,6 +85,9 @@ public class SettingEnhanceFragment extends BaseFragment {
 
     @Override
     protected void initEvent() {
+        // MiTao design (SS11): back affordance on the subpage header -
+        // routes through HomeActivity.onBackInvoked back to the My tab.
+        mBinding.toolbar.setNavigationOnClickListener(view -> requireActivity().onBackPressed());
         mBinding.toolbar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.githubRepo) {
                 openRepo(URL_GITHUB);

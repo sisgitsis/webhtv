@@ -61,4 +61,15 @@
         android:visibility="gone"
         app:tint="#FFFFFFFF" />
 
+    <TextView
+        android:id="@+id/cancelBtn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:padding="10dp"
+        android:text="@string/mitao_lock_cancel"
+        android:textColor="#99FFFFFF"
+        android:textSize="14sp" />
+
 </androidx.appcompat.widget.LinearLayoutCompat>

@@ -129,6 +129,11 @@
         <item name="cornerSize">8dp</item>
     </style>
 
+    <style name="ShapeAppearance.WebHTV.MitaoPoster14" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">14dp</item>
+    </style>
+
     <!-- MiTao My page (design-built): card rows on the pinned dark page. -->
     <style name="MitaoMyRow">
         <item name="android:layout_width">match_parent</item>

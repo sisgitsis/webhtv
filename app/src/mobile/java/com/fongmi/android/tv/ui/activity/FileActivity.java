@@ -31,6 +31,13 @@ public class FileActivity extends BaseActivity implements FileAdapter.OnClickLis
     private File dir;
     private boolean selectDir;
     private boolean readMode;
+    private boolean browse;
+
+    @Override
+    protected boolean customWall() {
+        // MiTao design: the local-files page sits on the pinned dark page.
+        return false;
+    }
 
     private boolean isRoot() {
         return Path.root().equals(dir);
@@ -52,6 +59,7 @@ public class FileActivity extends BaseActivity implements FileAdapter.OnClickLis
     protected void initView(Bundle savedInstanceState) {
         selectDir = getIntent().getBooleanExtra("select_dir", false);
         readMode = getIntent().getBooleanExtra("read_mode", false);
+        browse = getIntent().getBooleanExtra("mitao_browse", false);
         setSupportActionBar(mBinding.toolbar);
         setEmptyContent();
         setRecyclerView();
@@ -117,6 +125,10 @@ public class FileActivity extends BaseActivity implements FileAdapter.OnClickLis
             update(file);
         } else if (readMode && isReadable(file)) {
             startReader(file);
+        } else if (browse && FileAdapter.isMedia(file)) {
+            // MiTao design (§7): from 我的页 the browser plays media in
+            // place; every other caller keeps the picker contract.
+            VideoActivity.start(this, Uri.fromFile(file).toString());
         } else {
             setResult(RESULT_OK, new Intent().setData(Uri.fromFile(file)));
             finish();

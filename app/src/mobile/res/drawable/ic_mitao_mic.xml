@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MiTao: microphone (search voice entry + voice overlay). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M12 15.5c1.93 0 3.5-1.57 3.5-3.5V7c0-1.93-1.57-3.5-3.5-3.5S8.5 5.07 8.5 7v5c0 1.93 1.57 3.5 3.5 3.5z" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M17.5 12c0 3.04-2.46 5.5-5.5 5.5S6.5 15.04 6.5 12H5c0 3.68 2.7 6.73 6.25 7.36V22h1.5v-2.64C16.3 18.73 19 15.68 19 12h-1.5z" android:fillColor="#FFFFFF"/>
+</vector>

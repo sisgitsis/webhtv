@@ -21,6 +21,12 @@ public class FolderActivity extends BaseActivity {
 
     private ActivityFolderBinding mBinding;
 
+    @Override
+    protected boolean customWall() {
+        // MiTao design: the category page sits on the pinned dark page.
+        return false;
+    }
+
     public static void start(Activity activity, String key, Result result) {
         start(activity, key, result, -1, null, -1);
     }

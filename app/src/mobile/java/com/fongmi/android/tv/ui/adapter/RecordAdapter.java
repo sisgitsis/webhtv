@@ -51,6 +51,14 @@ public class RecordAdapter extends RecyclerView.Adapter<RecordAdapter.ViewHolder
         Setting.putKeyword(App.gson().toJson(mItems));
     }
 
+    // MiTao design (§8): the trash next to the history label clears all.
+    public void clear() {
+        mItems.clear();
+        notifyDataSetChanged();
+        listener.onDataChanged(0);
+        Setting.putKeyword("");
+    }
+
     @Override
     public int getItemCount() {
         return mItems.size();

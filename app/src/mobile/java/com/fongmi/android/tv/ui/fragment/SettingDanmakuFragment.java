@@ -47,6 +47,9 @@ public class SettingDanmakuFragment extends BaseFragment implements DanmakuListe
 
     @Override
     protected void initEvent() {
+        // MiTao design (SS11): back affordance on the subpage header -
+        // routes through HomeActivity.onBackInvoked back to the My tab.
+        mBinding.toolbar.setNavigationOnClickListener(view -> requireActivity().onBackPressed());
         mBinding.danmakuApi.setOnClickListener(this::onDanmakuApi);
         mBinding.danmakuAuto.setOnClickListener(this::setDanmakuAuto);
         mBinding.danmakuLoad.setOnClickListener(this::setDanmakuLoad);

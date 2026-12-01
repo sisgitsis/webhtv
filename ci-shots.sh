@@ -391,6 +391,13 @@ ensure_my_page() {
     adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
     adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
     if grep -q 'id/navTabSetting' /tmp/dump.xml && grep -q '订阅管理\|播放与内容\|数据与网络' /tmp/dump.xml; then return 0; fi
+    # Round 23: if the walk already fell out to the launcher, BACK
+    # presses there only churn the launcher (round 22 exited the app
+    # exactly this way) — go straight to the hard recovery instead.
+    if grep -q 'Play Store' /tmp/dump.xml && grep -q 'Gmail' /tmp/dump.xml; then
+      echo "ensure_my_page: on the launcher, skipping BACK churn"
+      break
+    fi
     adb shell input keyevent BACK
     sleep 2
     dismiss_hint
@@ -402,6 +409,20 @@ ensure_my_page() {
   sleep 6
   tap_id navTabSetting || true
   sleep 2
+}
+
+# Round 23: cheap foreground guard for the long tail sections. If no
+# node in the current hierarchy belongs to our package, the walk fell
+# out of the app (launcher, dialer, ...) — relaunch instead of letting
+# the section's taps wander another app.
+ensure_in_app() {
+  dismiss_hint
+  adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
+  if grep -q "$PKG" /tmp/dump.xml; then return 0; fi
+  echo "ensure_in_app: app not foreground, relaunching"
+  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  sleep 6
 }
 
 setpage() {
@@ -443,7 +464,7 @@ sleep 1
 ensure_my_page
 mtap 我的收藏 || true; sleep 3; shot 10-keep.png; adb shell input keyevent BACK; sleep 2; ensure_my_page
 mtap 观看历史 || true; sleep 3; shot 11-history.png; adb shell input keyevent BACK; sleep 2; ensure_my_page
-mtap 我的追更 || true; sleep 3; shot 12-following.png; adb shell input keyevent BACK; sleep 2; ensure_my_page
+mtap 我的追更 || true; sleep 3; dismiss_hint; shot 12-following.png; adb shell input keyevent BACK; sleep 2; ensure_my_page
 mtap 本地文件 || true; sleep 3; shot 13-files.png; adb shell input keyevent BACK; sleep 2; ensure_my_page
 # Settings subpages (upstream pages behind the My-page index rows).
 setpage 播放设置 14-set-player
@@ -455,6 +476,7 @@ setpage TMDB 19-set-tmdb
 setpage "AI 服务" 20-set-ai
 setpage 个性设置 21-set-personal
 # Dialog-style rows: appearance picker, DoH picker, app lock, about.
+ensure_in_app
 mtap 外观与语言 || true; sleep 2; shot 22-appearance.png; adb shell input keyevent BACK; sleep 1
 mtap DoH || true; sleep 2; shot 25-doh.png; adb shell input keyevent BACK; sleep 1
 mtap 应用锁 || true; sleep 2; shot 23-applock.png; tap_id closeBtn || true; sleep 1
@@ -464,6 +486,7 @@ tap_id navTabVod
 # Round 8's 2s wait only caught the reload spinner.
 sleep 6
 shot 06-home-again.png
+ensure_in_app
 # Round 20: the category page behind a row's 更多, then the search
 # page and a real search's results.
 mtap 更多 || true
@@ -540,6 +563,7 @@ back_to_home() {
   dump_grep 'id/navTabVod'
 }
 
+ensure_in_app
 tap_id switchSite
 sleep 2
 shot 09-site-picker.png
@@ -568,6 +592,21 @@ tap_id keepAction || true
 sleep 1
 tap_id following || true
 sleep 1
+# Round 23: the MiTao speed popover (vertical frosted column) and the
+# film detail page, both new in this batch. Wake the controls first;
+# the popover dismisses on an outside tap, the detail page via BACK.
+adb shell input tap 540 500
+sleep 1
+tap_id_wake speed || true
+sleep 2
+shot 40-speed-pop.png
+adb shell input tap 540 400
+sleep 1
+tap_id mitaoDetail || true
+sleep 3
+shot 39-detail.png
+adb shell input keyevent BACK
+sleep 2
 adb shell input swipe 540 1400 540 700 300
 sleep 1
 adb shell input swipe 540 1400 540 700 300
@@ -678,7 +717,7 @@ adb shell input swipe 540 600 540 1600 300
 sleep 1
 mtap 我的收藏 || true; sleep 3; shot 36-keep-data.png; adb shell input keyevent BACK; sleep 2; ensure_my_page
 mtap 观看历史 || true; sleep 3; shot 37-history-data.png; adb shell input keyevent BACK; sleep 2; ensure_my_page
-mtap 我的追更 || true; sleep 3; shot 38-following-data.png; adb shell input keyevent BACK; sleep 2; ensure_my_page
+mtap 我的追更 || true; sleep 3; dismiss_hint; shot 38-following-data.png; adb shell input keyevent BACK; sleep 2; ensure_my_page
 
 # Round 21: the scan page, captured near the end (round 20's
 # mid-walk scan detour left the add dialog stuck over the My page).

@@ -101,7 +101,11 @@ public class CastDialog extends BaseBottomSheetDialog implements DeviceAdapter.O
 
     @Override
     protected void initView() {
-        binding.scan.setVisibility(fm ? View.VISIBLE : View.GONE);
+        // MiTao design (§10): the cast sheet is title + device rows +
+        // the searching footer only — no scan/refresh buttons (the sheet
+        // closes on an outside tap). Discovery still runs on open.
+        binding.scan.setVisibility(View.GONE);
+        binding.refresh.setVisibility(View.GONE);
         DLNACastManager.get().init(requireActivity());
         DLNACastManager.get().setDeviceListener(this);
         setRecyclerView();

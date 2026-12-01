@@ -2,7 +2,9 @@ package com.fongmi.android.tv.ui.fragment;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,7 +15,9 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.viewbinding.ViewBinding;
 
 import com.fongmi.android.tv.Product;
+import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.api.config.VodConfig;
+import com.fongmi.android.tv.bean.Filter;
 import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Style;
@@ -29,8 +33,11 @@ import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.custom.CustomScroller;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
+import com.google.android.material.textview.MaterialTextView;
 
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class TypeFragment extends BaseFragment implements CustomScroller.Callback, VodAdapter.OnClickListener, SwipeRefreshLayout.OnRefreshListener {
 
@@ -39,6 +46,9 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
     private CustomScroller mScroller;
     private SiteViewModel mViewModel;
     private VodAdapter mAdapter;
+    private List<Filter> mFilters;
+    private Filter mExpandedFilter;
+    private final Map<String, TextView> mCapsuleViews = new HashMap<>();
 
     public static TypeFragment newInstance(String key, String typeId, Style style, HashMap<String, String> extend, boolean folder, int y) {
         return newInstance(key, typeId, style, extend, folder, y, -1, null, -1);
@@ -174,6 +184,83 @@ public class TypeFragment extends BaseFragment implements CustomScroller.Callbac
         mBinding.swipeLayout.setRefreshing(false);
         mScroller.endLoading(result);
         if (size > 0) addVideo(result);
+        buildFilterBar(result);
+    }
+
+    // MiTao design (§15): one capsule per site-defined filter group;
+    // tapping expands its options below, picking one applies it through
+    // the same setFilter path FilterDialog uses and backfills the
+    // capsule label as "{group} · {choice}".
+    private void buildFilterBar(Result result) {
+        if (mFilters != null || result == null || result.getFilters() == null) return;
+        List<Filter> filters = result.getFilters().get(getTypeId());
+        if (filters == null || filters.isEmpty()) return;
+        mFilters = filters;
+        mBinding.filterBar.setVisibility(View.VISIBLE);
+        for (Filter filter : filters) {
+            TextView capsule = makeFilterChip(filter.getName());
+            capsule.setOnClickListener(view -> toggleFilterOptions(filter));
+            mCapsuleViews.put(filter.getKey(), capsule);
+            mBinding.filterCapsules.addView(capsule);
+            refreshCapsule(filter);
+        }
+    }
+
+    private TextView makeFilterChip(String text) {
+        MaterialTextView chip = new MaterialTextView(requireContext());
+        chip.setText(text);
+        chip.setTextSize(13);
+        chip.setTextColor(0xCCFFFFFF);
+        chip.setBackgroundResource(R.drawable.shape_mitao_chip_off);
+        int horizontal = ResUtil.dp2px(14);
+        int vertical = ResUtil.dp2px(7);
+        chip.setPadding(horizontal, vertical, horizontal, vertical);
+        androidx.appcompat.widget.LinearLayoutCompat.LayoutParams params =
+                new androidx.appcompat.widget.LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.setMarginEnd(ResUtil.dp2px(8));
+        chip.setLayoutParams(params);
+        return chip;
+    }
+
+    private void toggleFilterOptions(Filter filter) {
+        if (mExpandedFilter == filter) {
+            mExpandedFilter = null;
+            mBinding.filterOptionsWrap.setVisibility(View.GONE);
+            return;
+        }
+        mExpandedFilter = filter;
+        mBinding.filterOptions.removeAllViews();
+        boolean anySelected = false;
+        for (Value value : filter.getValue()) anySelected |= value.isSelected();
+        for (Value value : filter.getValue()) {
+            TextView chip = makeFilterChip(value.getN());
+            boolean selected = value.isSelected() || (!anySelected && value.getV() != null && value.getV().equals(filter.getInit()));
+            styleOptionChip(chip, selected);
+            chip.setOnClickListener(view -> {
+                filter.setSelected(value.getV());
+                setFilter(filter.getKey(), value);
+                refreshCapsule(filter);
+                mExpandedFilter = null;
+                mBinding.filterOptionsWrap.setVisibility(View.GONE);
+            });
+            mBinding.filterOptions.addView(chip);
+        }
+        mBinding.filterOptionsWrap.setVisibility(View.VISIBLE);
+    }
+
+    private void styleOptionChip(TextView chip, boolean selected) {
+        chip.setBackgroundResource(selected ? R.drawable.shape_mitao_follow_pill : R.drawable.shape_mitao_chip_off);
+        chip.setTextColor(selected ? 0xFFFFFFFF : 0xCCFFFFFF);
+    }
+
+    private void refreshCapsule(Filter filter) {
+        TextView capsule = mCapsuleViews.get(filter.getKey());
+        if (capsule == null) return;
+        String selectedName = null;
+        for (Value value : filter.getValue()) {
+            if (value.isSelected() && (filter.getInit() == null || !filter.getInit().equals(value.getV()))) selectedName = value.getN();
+        }
+        capsule.setText(selectedName == null ? filter.getName() : filter.getName() + " · " + selectedName);
     }
 
     private void addVideo(Result result) {

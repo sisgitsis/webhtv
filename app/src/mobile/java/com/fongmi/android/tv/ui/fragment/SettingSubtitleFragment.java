@@ -47,6 +47,9 @@ public class SettingSubtitleFragment extends BaseFragment {
 
     @Override
     protected void initEvent() {
+        // MiTao design (SS11): back affordance on the subpage header -
+        // routes through HomeActivity.onBackInvoked back to the My tab.
+        mBinding.toolbar.setNavigationOnClickListener(view -> requireActivity().onBackPressed());
         mBinding.subtitleAutoMatch.setOnClickListener(this::setSubtitleAutoMatch);
         mBinding.subtitleLanguage.setOnClickListener(this::onSubtitleLanguage);
         mBinding.subtitleAssrtToken.setOnClickListener(this::onSubtitleSource);

@@ -2,6 +2,7 @@ package com.fongmi.android.tv.ui.fragment;
 
 import static androidx.fragment.app.FragmentTransaction.TRANSIT_FRAGMENT_OPEN;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -46,6 +47,7 @@ import com.fongmi.android.tv.ui.adapter.RecordAdapter;
 import com.fongmi.android.tv.ui.adapter.WordAdapter;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.ui.custom.CustomTextListener;
+import com.fongmi.android.tv.ui.dialog.MitaoVoiceDialog;
 import com.fongmi.android.tv.ui.dialog.SiteDialog;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
@@ -164,6 +166,10 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
         mBinding.recordRecycler.setHasFixedSize(false);
         mBinding.recordRecycler.setAdapter(mRecordAdapter = new RecordAdapter(this));
         mBinding.recordRecycler.setLayoutManager(new FlexboxLayoutManager(getContext(), FlexDirection.ROW));
+        // MiTao design (§8): scope line, history trash, voice search.
+        mBinding.mitaoScope.setText(getString(R.string.mitao_search_scope, VodConfig.get().getSites().size()));
+        mBinding.voiceBtn.setOnClickListener(view -> MitaoVoiceDialog.show(this, this::onItemClick));
+        mBinding.recordClear.setOnClickListener(view -> mRecordAdapter.clear());
     }
 
     private void setWordRecycler(RecyclerView recyclerView, WordAdapter adapter) {
@@ -433,8 +439,16 @@ public class SearchFragment extends BaseFragment implements MenuProvider, WordAd
     @Override
     public void onDataChanged(int size) {
         mBinding.record.setVisibility(size == 0 ? View.GONE : View.VISIBLE);
+        mBinding.recordClear.setVisibility(size == 0 ? View.GONE : View.VISIBLE);
         mBinding.recordRecycler.setVisibility(size == 0 ? View.GONE : View.VISIBLE);
         mBinding.recordRecycler.postDelayed(() -> mBinding.recordRecycler.requestLayout(), 250);
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        String text = MitaoVoiceDialog.extractResult(requestCode, resultCode, data);
+        if (text != null) onItemClick(text);
     }
 
     @Override

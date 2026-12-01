@@ -139,7 +139,7 @@ import com.fongmi.android.tv.ui.dialog.MitaoEpisodeDialog;
 import com.fongmi.android.tv.ui.dialog.MitaoMoreDialog;
 import com.fongmi.android.tv.ui.dialog.MitaoShareDialog;
 import com.fongmi.android.tv.ui.dialog.PlayerKernelDialog;
-import com.fongmi.android.tv.ui.dialog.PlaybackSpeedDialog;
+import com.fongmi.android.tv.ui.dialog.MitaoSpeedDialog;
 import com.fongmi.android.tv.setting.Setting;
 import com.fongmi.android.tv.theme.PlaybackMenuScrim;
 import com.fongmi.android.tv.setting.SiteHealthStore;
@@ -1873,6 +1873,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.more.setOnClickListener(view -> onMore());
         mBinding.shortDisplay.setOnClickListener(view -> onShortDisplay());
         if (mBinding.following != null) mBinding.following.setOnClickListener(view -> onFollowing());
+        mBinding.mitaoDetail.setOnClickListener(view -> onMitaoDetail());
         if (mBinding.keepAction != null) mBinding.keepAction.setOnClickListener(view -> onKeep());
         if (mBinding.shareAction != null) mBinding.shareAction.setOnClickListener(view -> onShare(mBinding.control.title.getText()));
         mBinding.search.setOnClickListener(view -> onSearch());
@@ -2930,6 +2931,14 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
             setText(mBinding.remark, 0, item.getRemarks());
             setOther(mBinding.other, item);
             setText(mBinding.content, 0, item.getContent());
+            // MiTao design (portrait body): title + meta + intro only.
+            // The 站源/导演/演员 lines and the title-row remark are not
+            // part of it — remarks live in the meta line (setOther) and
+            // the full cast lives on the MiTao detail page.
+            mBinding.site.setVisibility(View.GONE);
+            mBinding.director.setVisibility(View.GONE);
+            mBinding.actor.setVisibility(View.GONE);
+            mBinding.remark.setVisibility(View.GONE);
         } else {
             applyTmdbTabletVideoLayoutIfNeeded();
             bindTmdbTabletTopSummary(item);
@@ -3065,12 +3074,13 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     private void setOther(TextView view, Vod item) {
-        StringBuilder sb = new StringBuilder();
-        if (!item.getYear().isEmpty()) sb.append(getString(R.string.detail_year, item.getYear())).append("  ");
-        if (!item.getArea().isEmpty()) sb.append(getString(R.string.detail_area, item.getArea())).append("  ");
-        if (!item.getTypeName().isEmpty()) sb.append(getString(R.string.detail_type, item.getTypeName())).append("  ");
-        view.setVisibility(sb.length() == 0 ? View.GONE : View.VISIBLE);
-        view.setText(Util.substring(sb.toString(), 2));
+        // MiTao design meta line: {年份} · {分类} · {备注}, no labels.
+        List<String> parts = new ArrayList<>();
+        if (!item.getYear().isEmpty()) parts.add(item.getYear());
+        if (!item.getTypeName().isEmpty()) parts.add(item.getTypeName());
+        if (!item.getRemarks().isEmpty()) parts.add(item.getRemarks());
+        view.setVisibility(parts.isEmpty() ? View.GONE : View.VISIBLE);
+        view.setText(TextUtils.join(" · ", parts));
     }
 
     private void applyTmdbEpisodeTitles(Vod vod) {
@@ -4281,6 +4291,17 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     private void onInfo() {
         InfoDialog.create().title(mBinding.control.title.getText()).headers(player().getHeaders()).url(player().getUrl()).show(this);
+    }
+
+    /** MiTao design: the portrait title row's 「详情 ›」 capsule opens the
+     *  MiTao detail page for the loaded Vod (history key + season included
+     *  so its 收藏/追更 state is the player's own). */
+    private void onMitaoDetail() {
+        if (mVod == null) return;
+        MitaoDetailActivity.start(this, getKey(), getId(), mVod.getName(), mVod.getPic(),
+                mHistory == null ? "" : mHistory.getWallPic(),
+                mVod.getYear(), mVod.getArea(), mVod.getTypeName(), mVod.getRemarks(),
+                mVod.getActor(), mVod.getContent(), getHistoryKey(), currentSourceSeasonNumber());
     }
 
     private void onKeep() {
@@ -5554,7 +5575,9 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     private void onSpeed() {
-        PlaybackSpeedDialog.show(this, player().getSpeed(), speed -> {
+        View anchor = mBinding.control.mitaoDramaSpeed.getVisibility() == View.VISIBLE
+                ? mBinding.control.mitaoDramaSpeed : mBinding.control.action.speed;
+        MitaoSpeedDialog.show(this, anchor, player().getSpeed(), speed -> {
             if (!isServiceReady() || !isOwner() || player().isEmpty()) return;
             mBinding.control.action.speed.setText(player().setSpeed(speed));
             mBinding.control.mitaoDramaSpeed.setText(mBinding.control.action.speed.getText());

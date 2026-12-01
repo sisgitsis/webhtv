@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#121118"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
@@ -16,9 +17,10 @@
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/keyword"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
+            android:layout_weight="1"
             android:background="@null"
             android:hint="@string/search_keyword"
             android:imeOptions="actionSearch"
@@ -29,6 +31,17 @@
             android:textColor="@color/white"
             android:textColorHint="@color/white"
             android:textCursorDrawable="@drawable/shape_cursor" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/voiceBtn"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/mitao_voice_listening"
+            android:padding="7dp"
+            android:src="@drawable/ic_mitao_mic"
+            app:tint="@android:color/white" />
 
     </com.google.android.material.appbar.MaterialToolbar>
 
@@ -48,15 +61,44 @@
             android:orientation="vertical">
 
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/record"
+                android:id="@+id/mitaoScope"
                 android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="14dp"
+                android:textColor="#99FFFFFF"
+                android:textSize="12sp"
+                tools:text="搜索范围：当前订阅全部 101 个接口" />
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="16dp"
                 android:layout_marginBottom="16dp"
-                android:text="@string/search_record"
-                android:textColor="@color/white"
-                android:textSize="18sp" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/record"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/search_record"
+                    android:textColor="@color/white"
+                    android:textSize="18sp" />
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/recordClear"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/search_record"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_mitao_trash"
+                    app:tint="#99FFFFFF" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recordRecycler"

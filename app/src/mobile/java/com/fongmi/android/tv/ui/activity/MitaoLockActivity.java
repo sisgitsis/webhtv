@@ -54,6 +54,9 @@ public class MitaoLockActivity extends AppCompatActivity implements Biometric.Ca
             mBinding.fingerBtn.setOnClickListener(view -> Biometric.show(this));
             Biometric.show(this);
         }
+        // Design (§11): the lock screen carries an explicit 取消 — same
+        // outcome as system back (SplashActivity then closes the app).
+        mBinding.cancelBtn.setOnClickListener(view -> onBackPressed());
     }
 
     private void buildDots() {

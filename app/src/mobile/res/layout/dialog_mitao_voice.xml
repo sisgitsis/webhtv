@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MiTao voice search overlay (design §8): full-screen dark blur,
+     mic circle, listening label, 7-bar wave. Tap anywhere closes. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/voiceRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#E60A0A0E">
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/voiceMicCircle"
+            android:layout_width="84dp"
+            android:layout_height="84dp">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/shape_mitao_mic_circle" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_mitao_mic" />
+        </FrameLayout>
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/voiceHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="@string/mitao_voice_listening"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp" />
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View android:layout_width="4dp" android:layout_height="10dp" android:layout_marginHorizontal="3dp" android:background="@drawable/shape_mitao_wave_bar" />
+            <View android:layout_width="4dp" android:layout_height="18dp" android:layout_marginHorizontal="3dp" android:background="@drawable/shape_mitao_wave_bar" />
+            <View android:layout_width="4dp" android:layout_height="26dp" android:layout_marginHorizontal="3dp" android:background="@drawable/shape_mitao_wave_bar" />
+            <View android:layout_width="4dp" android:layout_height="34dp" android:layout_marginHorizontal="3dp" android:background="@drawable/shape_mitao_wave_bar" />
+            <View android:layout_width="4dp" android:layout_height="26dp" android:layout_marginHorizontal="3dp" android:background="@drawable/shape_mitao_wave_bar" />
+            <View android:layout_width="4dp" android:layout_height="18dp" android:layout_marginHorizontal="3dp" android:background="@drawable/shape_mitao_wave_bar" />
+            <View android:layout_width="4dp" android:layout_height="10dp" android:layout_marginHorizontal="3dp" android:background="@drawable/shape_mitao_wave_bar" />
+        </androidx.appcompat.widget.LinearLayoutCompat>
+    </androidx.appcompat.widget.LinearLayoutCompat>
+</FrameLayout>
