@@ -243,6 +243,23 @@ if tap_id nowCard; then
 else
   echo "no nowCard: live player steps skipped (no subscription in emulator)"
 fi
+# Round 20: the live player in landscape (channel/EPG side panel).
+tap_id navTabLive
+sleep 3
+if tap_id nowCard; then
+  sleep 8
+  adb shell settings put system accelerometer_rotation 0
+  adb shell settings put system user_rotation 1
+  sleep 3
+  adb shell input tap 1200 500
+  sleep 1
+  shot 30-live-land.png
+  adb shell settings put system user_rotation 0
+  adb shell settings put system accelerometer_rotation 1
+  sleep 2
+  adb shell input keyevent BACK
+  sleep 2
+fi
 # Second look at the drama page: by now its spider has had ~40s total,
 # so a slow first load should have landed.
 tap_id navTabDrama
@@ -258,6 +275,12 @@ shot 05-my.png
 tap_id addConfig
 sleep 2
 shot 05b-add-dialog.png
+# Round 20: the scan page, opened from the add dialog's scan chip.
+tap_id scanBtn
+sleep 3
+shot 31-scan.png
+adb shell input keyevent BACK
+sleep 1
 tap_id closeBtn
 sleep 1
 # The My page is taller than the screen: scroll down twice and capture
@@ -272,10 +295,108 @@ adb shell input swipe 540 1600 540 500 300
 sleep 1
 shot 05c-my-scrolled.png
 
+# Round 20: walk EVERY My-page destination (ka: 没走的全走). mtap is a
+# self-contained tap-by-exact-text that scrolls the page down between
+# tries (the settings rows sit below the fold; tap_text is only
+# defined further down this script).
+mtap() {
+  for attempt in 1 2 3 4; do
+    adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
+    adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
+    local point
+    point="$(python3 - "$1" <<'PYEOF'
+import re, sys
+target = sys.argv[1]
+xml = open('/tmp/dump.xml', encoding='utf-8', errors='ignore').read()
+for node in re.findall(r'<node[^>]*>', xml):
+    if 'text="' + target + '"' in node:
+        m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            print((x1 + x2) // 2, (y1 + y2) // 2)
+            break
+PYEOF
+)"
+    if [ -n "$point" ]; then
+      adb shell input tap $point
+      return 0
+    fi
+    adb shell input swipe 540 1600 540 600 300
+    sleep 1
+  done
+  echo "mtap: $1 not found"
+  return 1
+}
+
+setpage() {
+  # $1 = My-page row label, $2 = shot base name. Opens the settings
+  # subpage, shoots it, scrolls for a second shot, then goes back.
+  if mtap "$1"; then
+    sleep 2
+    shot "$2.png"
+    adb shell input swipe 540 1600 540 600 300
+    sleep 1
+    adb shell input swipe 540 1600 540 600 300
+    sleep 1
+    shot "$2b.png"
+    adb shell input keyevent BACK
+    sleep 2
+  fi
+}
+
+# Back to the top of the My page for the 常用入口 rows.
+adb shell input swipe 540 600 540 1600 300
+sleep 1
+adb shell input swipe 540 600 540 1600 300
+sleep 1
+adb shell input swipe 540 600 540 1600 300
+sleep 1
+if mtap 我的收藏; then sleep 3; shot 10-keep.png; adb shell input keyevent BACK; sleep 2; fi
+if mtap 观看历史; then sleep 3; shot 11-history.png; adb shell input keyevent BACK; sleep 2; fi
+if mtap 我的追更; then sleep 3; shot 12-following.png; adb shell input keyevent BACK; sleep 2; fi
+if mtap 本地文件; then sleep 3; shot 13-files.png; adb shell input keyevent BACK; sleep 2; fi
+# Settings subpages (upstream pages behind the My-page index rows).
+setpage 播放设置 14-set-player
+setpage 增强功能 15-set-enhance
+setpage 去广告 16-set-ad
+setpage 弹幕设置 17-set-danmaku
+setpage 字幕设置 18-set-subtitle
+setpage TMDB 19-set-tmdb
+setpage "AI 服务" 20-set-ai
+setpage 个性设置 21-set-personal
+# Dialog-style rows: appearance picker, DoH picker, app lock, about.
+if mtap 外观与语言; then sleep 2; shot 22-appearance.png; adb shell input keyevent BACK; sleep 1; fi
+if mtap DoH; then sleep 2; shot 25-doh.png; adb shell input keyevent BACK; sleep 1; fi
+if mtap 应用锁; then sleep 2; shot 23-applock.png; tap_id closeBtn; sleep 1; fi
+if mtap 关于秘桃影视; then sleep 2; shot 24-about.png; adb shell input keyevent BACK; sleep 1; fi
+
 tap_id navTabVod
 # Round 8's 2s wait only caught the reload spinner.
 sleep 6
 shot 06-home-again.png
+# Round 20: the category page behind a row's 更多, then the search
+# page and a real search's results.
+if mtap 更多; then
+  sleep 4
+  shot 32-category.png
+  adb shell input keyevent BACK
+  sleep 2
+fi
+if tap_id search; then
+  sleep 3
+  shot 26-search.png
+  if tap_id keyword; then
+    adb shell input text '万妖图录传'
+    sleep 1
+    adb shell input keyevent 66
+    sleep 15
+    shot 27-search-results.png
+  fi
+  adb shell input keyevent BACK
+  sleep 1
+  adb shell input keyevent BACK
+  sleep 1
+fi
 
 # Round 15: the picker, VOD player and short-drama player again, with
 # round 14's failure modes fixed:
@@ -357,6 +478,26 @@ sleep 1
 adb shell input swipe 540 1400 540 700 300
 sleep 1
 shot 07b-vod-episodes.png
+# Round 20: the cast device panel (··· menu -> 投屏, same bottom
+# sheet geometry as live) and the landscape player.
+open_live_menu
+sleep 1
+adb shell input tap 400 1638
+sleep 2
+shot 29-cast.png
+adb shell input keyevent BACK
+sleep 1
+adb shell input keyevent BACK
+sleep 1
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1
+sleep 3
+adb shell input tap 1200 500
+sleep 1
+shot 28-vod-land.png
+adb shell settings put system user_rotation 0
+adb shell settings put system accelerometer_rotation 1
+sleep 2
 back_to_home
 sleep 1
 # Confirm the drama tab is really selected (nav pill over tab 2)
@@ -436,5 +577,36 @@ sleep 2
 
 adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
 adb exec-out cat /sdcard/dump.xml > shots/home-dump.xml 2>/dev/null
+# Round 20: the app-lock screen, attempted LAST so a failure costs
+# nothing (the run is already complete). The PIN row's first toggle
+# prompts for a PIN and then enables itself; relaunch and capture
+# the lock screen, then try the on-screen pad (digits are text).
+tap_id navTabSetting
+sleep 2
+if mtap 应用锁; then
+  sleep 2
+  tap_id pinRow
+  sleep 2
+  adb shell input text '1111'
+  sleep 1
+  tap_text 确定
+  sleep 1
+  tap_id closeBtn
+  sleep 1
+  adb shell am force-stop "$PKG"
+  sleep 1
+  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
+  sleep 5
+  shot 34-lock-screen.png
+  tap_text 1
+  sleep 1
+  tap_text 1
+  sleep 1
+  tap_text 1
+  sleep 1
+  tap_text 1
+  sleep 3
+  shot 35-after-unlock.png
+fi
 adb logcat -d 2>/dev/null | grep -i -A 8 "FATAL EXCEPTION" | head -60 > shots/crashes.txt
 echo "done"
