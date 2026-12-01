@@ -214,10 +214,17 @@ if tap_id nowCard; then
   shot 04b-live-controls.png
   open_live_menu
   shot 04c-live-more.png
-  # Round 16: from the open more menu, open the share sheet and shoot
-  # it (dark sheet + app targets + copy row), then close it.
-  tap_text 分享
+  # Round 16/17: from the open more menu, open the share sheet and
+  # shoot it (dark sheet + app targets + copy row), then close it.
+  # Round 16's single tap raced the sheet's slide-up animation and
+  # hit the player instead; settle first, then retry until the
+  # sheet's copy row is actually in the hierarchy.
   sleep 2
+  for i in 1 2 3; do
+    tap_text 分享
+    sleep 2
+    if dump_grep '复制文案'; then break; fi
+  done
   shot 04e-live-share.png
   adb shell input keyevent BACK
   sleep 1
@@ -337,6 +344,11 @@ fi
 adb shell input tap 540 500
 sleep 1
 shot 07-vod-player.png
+# Round 17: portrait playback starts slowly in the emulator; wait
+# longer and take a second shot as playback evidence (no tap — the
+# video frame itself is the evidence).
+sleep 15
+shot 07c-vod-playing.png
 adb shell input swipe 540 1400 540 700 300
 sleep 1
 adb shell input swipe 540 1400 540 700 300
@@ -390,6 +402,17 @@ shot 08-drama-player.png
 tap_id shortDramaEpisodes
 sleep 3
 shot 08b-drama-episodes.png
+# Round 17: round 16's panel tap landed while the player was in
+# its error state (the tap hit retry and playback recovered
+# instead). Now that playback is underway, wake the controls and
+# open the panel for real.
+adb shell input tap 540 500
+sleep 1
+tap_id shortDramaEpisodes
+sleep 3
+shot 08c-drama-episodes.png
+adb shell input keyevent BACK
+sleep 1
 adb shell input keyevent BACK
 sleep 1
 adb shell input keyevent BACK
