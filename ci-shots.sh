@@ -61,6 +61,35 @@ shot() {
   ls -lh "shots/$1"
 }
 
+# Round 22: the system's immersive-mode hint ("Viewing full screen /
+# Got it") can surface late (in round 21 it appeared over the
+# Following page) and while it is up, taps and backs stop reaching
+# the app — the walk then sat on one page for the rest of the run.
+# Dismiss it on sight; a no-op when it is not showing.
+dismiss_hint() {
+  adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
+  if grep -q 'Got it' /tmp/dump.xml; then
+    local point
+    point="$(python3 - <<'PYEOF'
+import re
+xml = open('/tmp/dump.xml', encoding='utf-8', errors='ignore').read()
+for node in re.findall(r'<node[^>]*>', xml):
+    if 'text="Got it"' in node:
+        m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            print((x1 + x2) // 2, (y1 + y2) // 2)
+            break
+PYEOF
+)"
+    if [ -n "$point" ]; then
+      adb shell input tap $point
+      sleep 1
+    fi
+  fi
+}
+
 # Like tap_id, but the live player controls auto-hide after 5s and a slow
 # uiautomator dump can outlast that window (round 5 missed the ··· menu
 # this way). Re-tap the video area before each retry so the controls are
@@ -279,6 +308,7 @@ if tap_id nowCard; then
   adb shell input keyevent BACK
   sleep 2
 fi
+dismiss_hint
 # Second look at the drama page: by now its spider has had ~40s total,
 # so a slow first load should have landed.
 tap_id navTabDrama
@@ -320,6 +350,7 @@ shot 05c-my-scrolled.png
 # tries (the settings rows sit below the fold; tap_text is only
 # defined further down this script).
 mtap() {
+  dismiss_hint
   for attempt in 1 2 3 4; do
     adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
     adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
@@ -348,6 +379,31 @@ PYEOF
   return 1
 }
 
+# Round 22: make sure we are actually on the My page (any scroll
+# depth: its section labels are the markers) before navigating from
+# it. Backs out of whatever is covering it first; if that fails,
+# hard-recover by relaunching the app onto the My tab. Round 21 sat
+# trapped on the Following page for most of the run because nothing
+# verified the exit.
+ensure_my_page() {
+  dismiss_hint
+  for try in 1 2 3; do
+    adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
+    adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
+    if grep -q 'id/navTabSetting' /tmp/dump.xml && grep -q '订阅管理\|播放与内容\|数据与网络' /tmp/dump.xml; then return 0; fi
+    adb shell input keyevent BACK
+    sleep 2
+    dismiss_hint
+  done
+  echo "ensure_my_page: hard recovery via relaunch"
+  adb shell am force-stop "$PKG"
+  sleep 1
+  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  sleep 6
+  tap_id navTabSetting || true
+  sleep 2
+}
+
 setpage() {
   # $1 = My-page row label, $2 = shot base name. Opens the settings
   # subpage, shoots it, scrolls for a second shot, then goes back.
@@ -357,6 +413,7 @@ setpage() {
   # verify we are back on the My page (its 我的收藏 row visible)
   # before returning, pressing BACK again if a sub-sheet or subpage
   # is still up.
+  ensure_my_page
   mtap "$1" || true
   sleep 2
   shot "$2.png"
@@ -383,10 +440,11 @@ adb shell input swipe 540 600 540 1600 300
 sleep 1
 adb shell input swipe 540 600 540 1600 300
 sleep 1
-mtap 我的收藏 || true; sleep 3; shot 10-keep.png; adb shell input keyevent BACK; sleep 2
-mtap 观看历史 || true; sleep 3; shot 11-history.png; adb shell input keyevent BACK; sleep 2
-mtap 我的追更 || true; sleep 3; shot 12-following.png; adb shell input keyevent BACK; sleep 2
-mtap 本地文件 || true; sleep 3; shot 13-files.png; adb shell input keyevent BACK; sleep 2
+ensure_my_page
+mtap 我的收藏 || true; sleep 3; shot 10-keep.png; adb shell input keyevent BACK; sleep 2; ensure_my_page
+mtap 观看历史 || true; sleep 3; shot 11-history.png; adb shell input keyevent BACK; sleep 2; ensure_my_page
+mtap 我的追更 || true; sleep 3; shot 12-following.png; adb shell input keyevent BACK; sleep 2; ensure_my_page
+mtap 本地文件 || true; sleep 3; shot 13-files.png; adb shell input keyevent BACK; sleep 2; ensure_my_page
 # Settings subpages (upstream pages behind the My-page index rows).
 setpage 播放设置 14-set-player
 setpage 增强功能 15-set-enhance
@@ -503,6 +561,13 @@ shot 07-vod-player.png
 # video frame itself is the evidence).
 sleep 15
 shot 07c-vod-playing.png
+# Round 22: favorite + follow this series so the late revisit of
+# the Keep/History/Following pages has real data to show (their
+# content states, not just the empty states).
+tap_id keepAction || true
+sleep 1
+tap_id following || true
+sleep 1
 adb shell input swipe 540 1400 540 700 300
 sleep 1
 adb shell input swipe 540 1400 540 700 300
@@ -581,6 +646,7 @@ shot 08-drama-player.png
 # bottom glass bar's 选集 pill (id mitaoDramaEpisodes). Wake-tap it,
 # shoot the 选集 tab, then switch to the 简介 tab for a second shot
 # and close the sheet with BACK.
+dismiss_hint
 tap_id_wake mitaoDramaEpisodes
 sleep 2
 shot 08b-drama-episodes.png
@@ -600,6 +666,20 @@ sleep 2
 
 adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
 adb exec-out cat /sdcard/dump.xml > shots/home-dump.xml 2>/dev/null
+# Round 22: revisit the three library pages now that the VOD block
+# has played (and favorited/followed) a series, so their content
+# states are captured too, not just the empty states.
+tap_id navTabSetting
+sleep 2
+ensure_my_page
+adb shell input swipe 540 600 540 1600 300
+sleep 1
+adb shell input swipe 540 600 540 1600 300
+sleep 1
+mtap 我的收藏 || true; sleep 3; shot 36-keep-data.png; adb shell input keyevent BACK; sleep 2; ensure_my_page
+mtap 观看历史 || true; sleep 3; shot 37-history-data.png; adb shell input keyevent BACK; sleep 2; ensure_my_page
+mtap 我的追更 || true; sleep 3; shot 38-following-data.png; adb shell input keyevent BACK; sleep 2; ensure_my_page
+
 # Round 21: the scan page, captured near the end (round 20's
 # mid-walk scan detour left the add dialog stuck over the My page).
 # Reopen the add dialog and tap its scan chip; the emulator has no
