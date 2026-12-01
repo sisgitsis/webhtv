@@ -22,6 +22,7 @@
         android:layout_weight="1"
         android:ellipsize="end"
         android:singleLine="true"
+        android:textColor="@android:color/white"
         android:textSize="15sp" />
 
     <TextView

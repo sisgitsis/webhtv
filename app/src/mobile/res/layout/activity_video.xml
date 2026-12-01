@@ -605,10 +605,18 @@
                             android:text="@string/keep"
                             app:drawableTopCompat="@drawable/ic_action_keep" />
 
+                        <!-- MiTao design: the portrait action row is exactly
+                             收藏 / 追更 / 分享. The upstream extras stay in
+                             the layout (bindings/listeners untouched) but
+                             are not part of the designed row: 投屏 lives in
+                             the ··· menu, settings behind the control-bar
+                             gear, and the same-title source grid below is
+                             automatic. -->
                         <com.google.android.material.textview.MaterialTextView
                             android:id="@+id/shortDisplay"
                             style="@style/VideoActionButton"
                             android:layout_marginEnd="8dp"
+                            android:visibility="gone"
                             android:text="@string/play_short_display"
                             app:drawableTopCompat="@drawable/ic_action_short_display_shadow" />
 
@@ -631,6 +639,7 @@
                             android:id="@+id/search"
                             style="@style/VideoActionButton"
                             android:layout_marginEnd="8dp"
+                            android:visibility="gone"
                             android:text="@string/play_search"
                             app:drawableTopCompat="@drawable/ic_action_search_shadow" />
 
@@ -638,12 +647,14 @@
                             android:id="@+id/castAction"
                             style="@style/VideoActionButton"
                             android:layout_marginEnd="8dp"
+                            android:visibility="gone"
                             android:text="@string/play_cast"
                             app:drawableTopCompat="@drawable/ic_control_cast_shadow" />
 
                         <com.google.android.material.textview.MaterialTextView
                             android:id="@+id/settingAction"
                             style="@style/VideoActionButton"
+                            android:visibility="gone"
                             android:text="@string/nav_setting"
                             app:drawableTopCompat="@drawable/ic_control_setting_shadow" />
 

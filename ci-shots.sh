@@ -260,30 +260,115 @@ tap_id navTabVod
 sleep 6
 shot 06-home-again.png
 
-# Round 14 additions: three surfaces the walk never opened — the home
-# site picker, the VOD player and the short-drama player. All
-# best-effort: a missed tap just leaves the shot showing the page.
+# Round 15: the picker, VOD player and short-drama player again, with
+# round 14's failure modes fixed:
+# - round 14's single BACK did not leave VideoActivity, so the "drama"
+#   steps ran inside the VOD player; back_to_home now presses BACK
+#   until the bottom nav is actually in the hierarchy.
+# - the drama tab is confirmed via the nav pill position before the
+#   poster tap, and the drama page gets a pre-tap shot (08a) so a
+#   failure is diagnosable without another round.
+# - the VOD opened is a series (second home row) so the player page
+#   carries the episode grid, segment tabs and the eligible 追更
+#   action; playback gets a longer wait and one 重试 tap if the
+#   no-data overlay appears.
+dump_grep() {
+  adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
+  grep -q "$1" /tmp/dump.xml
+}
+
+tap_text() {
+  adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
+  local point
+  point="$(python3 - "$1" <<'PYEOF'
+import re, sys
+target = sys.argv[1]
+xml = open('/tmp/dump.xml', encoding='utf-8', errors='ignore').read()
+for node in re.findall(r'<node[^>]*>', xml):
+    if 'text="' + target + '"' in node:
+        m = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            print((x1 + x2) // 2, (y1 + y2) // 2)
+            break
+PYEOF
+)"
+  if [ -n "$point" ]; then
+    adb shell input tap $point
+    return 0
+  fi
+  echo "tap_text: $1 not found"
+  return 1
+}
+
+back_to_home() {
+  for attempt in 1 2 3; do
+    if dump_grep 'id/navTabVod'; then
+      return 0
+    fi
+    adb shell input keyevent BACK
+    sleep 2
+  done
+  dump_grep 'id/navTabVod'
+}
+
 tap_id switchSite
 sleep 2
 shot 09-site-picker.png
 adb shell input tap 540 300
 sleep 1
-# First poster of the first home row (geometry stable across rounds:
-# hero on top, first-row posters centred around y=1215).
-adb shell input tap 167 1215
-sleep 12
+# Second home row, first poster: a series, so the player page carries
+# the episode grid + segment tabs and the 追更 action is eligible.
+adb shell input tap 167 1800
+sleep 20
+if dump_grep '暂无播放数据'; then
+  tap_text 重试
+  sleep 12
+fi
 adb shell input tap 540 500
 sleep 1
 shot 07-vod-player.png
 adb shell input swipe 540 1400 540 700 300
 sleep 1
+adb shell input swipe 540 1400 540 700 300
+sleep 1
 shot 07b-vod-episodes.png
-adb shell input keyevent BACK
-sleep 2
-tap_id navTabDrama
-sleep 3
+back_to_home
+sleep 1
+# Confirm the drama tab is really selected (nav pill over tab 2)
+# before tapping anything.
+for attempt in 1 2 3; do
+  tap_id navTabDrama
+  sleep 2
+  adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
+  pill_x="$(python3 - <<'PYEOF'
+import re
+xml = open('/tmp/dump.xml', encoding='utf-8', errors='ignore').read()
+m = re.search(r'resource-id="[^"]*:id/navPill"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+if m:
+    x1, y1, x2, y2 = map(int, m.groups())
+    print((x1 + x2) // 2)
+PYEOF
+)"
+  if [ -n "$pill_x" ] && [ "$pill_x" -ge 300 ] && [ "$pill_x" -le 530 ]; then
+    echo "drama tab confirmed (pill x=$pill_x)"
+    break
+  fi
+  echo "drama tab not confirmed (pill x=$pill_x), retrying"
+done
+# The drama spider's first run is slow; give it time, then capture
+# the page itself before opening anything.
+sleep 15
+shot 08a-drama-page.png
 adb shell input tap 167 1215
-sleep 12
+sleep 15
+if dump_grep '暂无播放数据'; then
+  tap_text 重试
+  sleep 10
+fi
 adb shell input tap 540 500
 sleep 1
 shot 08-drama-player.png
