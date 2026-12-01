@@ -214,17 +214,20 @@ if tap_id nowCard; then
   shot 04b-live-controls.png
   open_live_menu
   shot 04c-live-more.png
-  # Round 16/17: from the open more menu, open the share sheet and
+  # Round 16-18: from the open more menu, open the share sheet and
   # shoot it (dark sheet + app targets + copy row), then close it.
-  # Round 16's single tap raced the sheet's slide-up animation and
-  # hit the player instead; settle first, then retry until the
-  # sheet's copy row is actually in the hierarchy.
+  # tap_text kept missing the row (rounds 16/17), so tap the row's
+  # known position directly (2nd row of the open menu), fall back
+  # to tap_text, and save the hierarchy for diagnosis either way.
   sleep 2
-  for i in 1 2 3; do
+  adb shell input tap 400 1763
+  sleep 2
+  if ! dump_grep '复制文案'; then
     tap_text 分享
     sleep 2
-    if dump_grep '复制文案'; then break; fi
-  done
+    dump_grep '复制文案' || true
+  fi
+  cp /tmp/dump.xml shots/share-dump.xml 2>/dev/null || true
   shot 04e-live-share.png
   adb shell input keyevent BACK
   sleep 1
@@ -378,9 +381,13 @@ PYEOF
   fi
   echo "drama tab not confirmed (pill x=$pill_x), retrying"
 done
-# The drama spider's first run is slow; give it time, then capture
-# the page itself before opening anything.
-sleep 15
+# The drama spider's first run is slow (round 17: still empty
+# after 15s). Wait until a category row actually renders (rows
+# carry a 「更多」 header) before capturing the page.
+for i in $(seq 1 8); do
+  if dump_grep '更多'; then break; fi
+  sleep 8
+done
 shot 08a-drama-page.png
 adb shell input tap 167 1215
 sleep 15
@@ -408,8 +415,11 @@ shot 08b-drama-episodes.png
 # open the panel for real.
 adb shell input tap 540 500
 sleep 1
-tap_id shortDramaEpisodes
-sleep 3
+if dump_grep 'shortDramaEpisodes'; then
+  cp /tmp/dump.xml shots/drama-dump.xml 2>/dev/null || true
+  tap_id shortDramaEpisodes
+  sleep 3
+fi
 shot 08c-drama-episodes.png
 adb shell input keyevent BACK
 sleep 1
