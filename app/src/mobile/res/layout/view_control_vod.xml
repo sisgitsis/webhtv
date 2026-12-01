@@ -100,6 +100,25 @@
                 android:scaleType="center"
                 android:src="@drawable/ic_control_info" />
 
+            <!-- MiTao design: the short-drama top bar carries a speed
+                 text button next to the ··· menu. Drama sessions only;
+                 the regular action-bar speed button stays the one for
+                 every other mode. -->
+            <TextView
+                android:id="@+id/mitaoDramaSpeed"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:textColor="@color/white"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="1.0x"
+                tools:visibility="visible" />
+
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/mitaoMore"
                 android:layout_width="48dp"
@@ -342,6 +361,71 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:scaleType="center"
                 android:src="@drawable/ic_control_fullscreen" />
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <!-- MiTao design: the short-drama player's bottom row — a long
+             glass episodes bar (opens the MiTao episode panel) with a
+             round glass fullscreen button at its right. Drama sessions
+             only; hidden in every other mode. -->
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/mitaoDramaBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="16dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/mitaoDramaEpisodes"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:background="@drawable/shape_mitao_glass_bar"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingEnd="12dp">
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_control_episodes"
+                    android:tint="@color/white" />
+
+                <TextView
+                    android:id="@+id/mitaoDramaEpLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:textColor="@color/white"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="›"
+                    android:textColor="#99FFFFFF"
+                    android:textSize="18sp" />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/mitaoDramaFull"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/shape_mitao_glass_circle"
+                android:padding="11dp"
+                android:scaleType="center"
+                android:src="@drawable/ic_control_fullscreen"
+                android:tint="@color/white" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 

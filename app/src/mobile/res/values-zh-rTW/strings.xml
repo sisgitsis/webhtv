@@ -212,6 +212,11 @@
     <string name="mitao_lock_pin_hint">請輸入 4 位數字 PIN</string>
     <string name="mitao_lock_pin_invalid">PIN 須為 4 位數字</string>
     <string name="mitao_live_fav_empty">收藏的頻道會顯示在這裡</string>
+    <string name="mitao_ep_bar">選集 · 全%1$d集</string>
+    <string name="mitao_ep_total">全%1$d集</string>
+    <string name="mitao_ep_tab_intro">簡介</string>
+    <string name="mitao_ep_tab_list">選集</string>
+    <string name="mitao_ep_intro_suffix">，共 %1$d 集，現已更新至全集。上下滑動可切換上一集 / 下一集，也可在選集面板裡點任意一集直接跳播。</string>
     <string name="mitao_live_empty">暫無直播源</string>
     <string name="mitao_live_empty_sub">請先新增訂閱，直播頻道會顯示在這裡</string>
 </resources>

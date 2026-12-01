@@ -135,6 +135,7 @@ import com.fongmi.android.tv.setting.PlaybackExperimentSetting;
 import com.fongmi.android.tv.setting.PreloadSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.FlagSwitchPlaybackPolicy;
+import com.fongmi.android.tv.ui.dialog.MitaoEpisodeDialog;
 import com.fongmi.android.tv.ui.dialog.MitaoMoreDialog;
 import com.fongmi.android.tv.ui.dialog.MitaoShareDialog;
 import com.fongmi.android.tv.ui.dialog.PlayerKernelDialog;
@@ -1905,6 +1906,9 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.control.shortDramaChangeSource.setOnClickListener(view -> onChange());
         mBinding.control.shortDramaQuality.setOnClickListener(guarded(this::onQuality));
         mBinding.control.shortDramaEpisodes.setOnClickListener(guarded(this::onEpisodes));
+        mBinding.control.mitaoDramaEpisodes.setOnClickListener(guarded(this::onDramaEpisodes));
+        mBinding.control.mitaoDramaFull.setOnClickListener(guarded(this::onFullscreen));
+        mBinding.control.mitaoDramaSpeed.setOnClickListener(guarded(this::onSpeed));
         mBinding.control.shortDramaShare.setOnClickListener(view -> onShare(mBinding.control.title.getText()));
         mBinding.control.shortDramaFollow.setOnClickListener(view -> onFollowing());
         mBinding.control.action.text.setOnClickListener(guardedView(this::onTrack));
@@ -4007,10 +4011,8 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         PlayerButtonSetting.apply(mBinding.control.action.actionQuality, PlayerButtonSetting.QUALITY, visible);
         applyActionButtonVisibility();
         updateActionQuality(mViewModel.getPlayer().getValue());
-        // 短剧 dock 的画质图标与 action 栏按钮同源。未 dock 时这个图标还在顶部栏里，
-        // 此时置 VISIBLE 会让非短剧场景多出一个图标，所以只在已 dock 时同步。
-        // dock 建立时会由 syncShortDramaControlLayout 用 mQualityVisible 补齐。
-        if (shortDramaControlsDocked) mBinding.control.shortDramaQuality.setVisibility(visible ? View.VISIBLE : View.GONE);
+        // MiTao 设计：短剧右侧栏只保留追更/收藏/分享，画质不再进 dock，
+        // 专用画质图标在任何场景都保持 GONE（action 栏的画质按钮不受影响）。
     }
 
     private void updateActionQuality(Result result) {
@@ -5555,6 +5557,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         PlaybackSpeedDialog.show(this, player().getSpeed(), speed -> {
             if (!isServiceReady() || !isOwner() || player().isEmpty()) return;
             mBinding.control.action.speed.setText(player().setSpeed(speed));
+            mBinding.control.mitaoDramaSpeed.setText(mBinding.control.action.speed.getText());
             saveUserSpeed();
             setR1Callback();
         });
@@ -5751,6 +5754,36 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     private void setOpening(long opening) {
         mHistory.setOpening(opening);
         setOpeningEndingText();
+    }
+
+    /**
+     * MiTao design: in a short-drama session the bottom 选集 bar opens
+     * the MiTao episode panel (poster header, 简介/选集 tabs, red
+     * current cell) instead of the upstream episode list dialog. The
+     * pick flows through the same EpisodeAdapter.OnClickListener the
+     * upstream dialog uses, so playback switching is unchanged.
+     */
+    private void onDramaEpisodes() {
+        if (!isShortDramaSession()) {
+            onEpisodes();
+            return;
+        }
+        if (mFlagAdapter == null || mFlagAdapter.isEmpty() || mHistory == null) return;
+        Flag flag = getFlag();
+        syncSelectedEpisode(flag);
+        List<Episode> episodes = flag.getEpisodes();
+        int current = -1;
+        for (int i = 0; i < episodes.size(); i++) {
+            if (episodes.get(i).isSelected()) {
+                current = i;
+                break;
+            }
+        }
+        MitaoEpisodeDialog.show(this,
+                mVod == null ? "" : mVod.getName(),
+                mVod == null ? "" : mVod.getPic(),
+                mVod == null ? "" : mVod.getTypeName(),
+                episodes, current, this::onItemClick);
     }
 
     private void onEpisodes() {
@@ -6104,6 +6137,21 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.control.right.getRoot().setVisibility(isFullscreen() || showPiP ? View.VISIBLE : View.GONE);
         mBinding.control.right.rotate.setVisibility(isFullscreen() && !isLock() ? View.VISIBLE : View.GONE);
         mBinding.control.right.pip.setVisibility(showPiP ? View.VISIBLE : View.GONE);
+        // MiTao design: the short-drama player's chrome is only
+        // back / title / speed / ··· on top and the follow / keep /
+        // share rail — lock, rotate, PiP, cast, night mode, setting
+        // and the battery readout are not part of it. (Lock can never
+        // be engaged in a drama session once its button is hidden:
+        // this button is the only entry point.)
+        if (shortDrama) {
+            mBinding.control.cast.setVisibility(View.GONE);
+            mBinding.control.nightMode.setVisibility(View.GONE);
+            mBinding.control.setting.setVisibility(View.GONE);
+            mBinding.control.batteryInfo.setVisibility(View.GONE);
+            mBinding.control.right.lock.setVisibility(View.GONE);
+            mBinding.control.right.rotate.setVisibility(View.GONE);
+            mBinding.control.right.pip.setVisibility(View.GONE);
+        }
         // 进度条旁的全屏按钮只根据锁定状态和短剧模式显示。
         mBinding.control.fullscreen.setVisibility(isLock() || shortDrama ? View.GONE : View.VISIBLE);
         mBinding.control.keep.setVisibility(mHistory == null ? View.GONE : View.VISIBLE);
@@ -10129,16 +10177,17 @@ private void checkOrientation() {
         dockShortDramaControls();
         mBinding.control.action.getRoot().setVisibility(View.GONE);
         mBinding.control.info.setVisibility(View.GONE);
-        mBinding.control.shortDramaChangeSource.setVisibility(View.VISIBLE);
-        mBinding.control.shortDramaEpisodes.setVisibility(View.VISIBLE);
         mBinding.control.shortDramaShare.setVisibility(View.VISIBLE);
         mBinding.control.shortDramaFollow.setVisibility(View.VISIBLE);
         if (mVod != null) ImgUtil.load(mVod.getName(), mVod.getPic(), mBinding.control.shortDramaFollowCover);
-        // 画质仍受站点是否返回多地址约束（避免弹出只有一个选项的面板）。这里直接复用
-        // setQualityVisible 记下的结果，不再自行推导 Result：那些以 false 显式收起画质的
-        // 调用点（如未选中集数、切线路重置）与 Result.isMulti() 结论并不一致，
-        // 两个真值来源会让 dock 图标与 action 栏按钮状态相反。
-        mBinding.control.shortDramaQuality.setVisibility(mQualityVisible ? View.VISIBLE : View.GONE);
+        // MiTao design: bottom 选集 bar + top-bar speed button appear,
+        // labelled with the current flag's episode total and speed.
+        mBinding.control.mitaoDramaBar.setVisibility(View.VISIBLE);
+        mBinding.control.mitaoDramaSpeed.setVisibility(View.VISIBLE);
+        mBinding.control.mitaoDramaSpeed.setText(mBinding.control.action.speed.getText());
+        if (mFlagAdapter != null && !mFlagAdapter.isEmpty() && mHistory != null) {
+            mBinding.control.mitaoDramaEpLabel.setText(getString(R.string.mitao_ep_bar, getFlag().getEpisodes().size()));
+        }
         if (mShortDramaControlDock != null) mShortDramaControlDock.setVisibility(isLock() ? View.GONE : View.VISIBLE);
     }
 
@@ -10161,6 +10210,8 @@ private void checkOrientation() {
         mBinding.control.shortDramaEpisodes.setVisibility(View.GONE);
         mBinding.control.shortDramaShare.setVisibility(View.GONE);
         mBinding.control.shortDramaFollow.setVisibility(View.GONE);
+        mBinding.control.mitaoDramaBar.setVisibility(View.GONE);
+        mBinding.control.mitaoDramaSpeed.setVisibility(View.GONE);
         // 先全部摘下再按记录索引升序插回：同一容器有多个搬迁项时（cast/keep/换源/画质/选集/设置同属顶部栏），
         // 按声明顺序逐个插入会让后来者挤掉前者的位置，且 PlayerButtonSetting.applyOrder 可能已重排过容器，
         // 声明顺序不保证等于索引升序。升序插入与「摘下前的原始索引」语义一致。
@@ -10206,24 +10257,23 @@ private void checkOrientation() {
     /**
      * 短剧模式下搬到右侧竖排 dock 的控件。
      * <p>
-     * action 栏整条被隐藏（见 syncShortDramaControlLayout），只有搬进 dock 的控件才可达，
-     * 所以换源/画质/选集必须列在这里，否则短剧只能换线路、不能换站点和画质。
-     * <p>
-     * 这里用的是 shortDramaChangeSource/shortDramaQuality/shortDramaEpisodes 三个专用 48dp 图标，
-     * 而不是 action 栏里的 MaterialTextView（change2/actionQuality/episodes）——dock 全是图标，
-     * 混入文字按钮会很突兀。id 带 shortDrama 前缀是为了避开同一视图树里的 quality/episodes 重名。
+     * MiTao 设计稿的短剧右侧栏只有三件：追更封面、收藏星、分享。
+     * 选集改由底部玻璃长条（mitaoDramaBar）打开 MiTao 选集面板；
+     * 换源/画质/投屏/设置不属于设计稿的短剧播放页，留在被隐藏的
+     * 顶部栏里，不再搬进 dock。
      * 本列表顺序不必等于容器顺序，restoreShortDramaControls 按记录的原始索引升序插回。
      */
     private View[] getShortDramaControlViews() {
+        // MiTao design: the short-drama rail holds exactly three
+        // entries — the follow cover, the favorite star and share.
+        // Change-source / quality / episodes / cast / setting used to
+        // dock here too; episodes moved to the bottom 选集 bar (MiTao
+        // episode panel) and the rest are not part of the designed
+        // drama player, so they stay in the (hidden) top bar.
         return new View[]{
                 mBinding.control.shortDramaFollow,
-                mBinding.control.cast,
                 mBinding.control.keep,
                 mBinding.control.shortDramaShare,
-                mBinding.control.shortDramaChangeSource,
-                mBinding.control.shortDramaQuality,
-                mBinding.control.shortDramaEpisodes,
-                mBinding.control.setting,
         };
     }
 

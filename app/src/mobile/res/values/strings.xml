@@ -212,6 +212,11 @@
     <string name="mitao_lock_pin_hint">Enter a 4-digit PIN</string>
     <string name="mitao_lock_pin_invalid">PIN must be 4 digits</string>
     <string name="mitao_live_fav_empty">Channels you favorite will show up here</string>
+    <string name="mitao_ep_bar">Episodes · %1$d in total</string>
+    <string name="mitao_ep_total">%1$d episodes</string>
+    <string name="mitao_ep_tab_intro">Intro</string>
+    <string name="mitao_ep_tab_list">Episodes</string>
+    <string name="mitao_ep_intro_suffix">, %1$d episodes in total, fully updated. Swipe up or down to switch episodes, or tap any episode here to jump straight to it.</string>
     <string name="mitao_live_empty">No live source yet</string>
     <string name="mitao_live_empty_sub">Add a subscription first, then live channels appear here</string>
 </resources>

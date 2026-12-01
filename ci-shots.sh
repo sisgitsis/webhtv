@@ -25,6 +25,10 @@ adb shell cmd locale set-app-locales "$PKG" --locales zh-CN 2>/dev/null || true
 # emulator is discarded after the run, so there is nothing to re-enable.
 adb shell ime disable com.android.inputmethod.latin/.LatinIME 2>/dev/null || true
 adb shell ime disable com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME 2>/dev/null || true
+# Round 21: disable EVERY input method, not just the two keyboards:
+# in round 20 the Google voice-typing panel survived, popped over a
+# focused add-dialog field and poisoned every dump for minutes.
+for IME in $(adb shell ime list -s 2>/dev/null); do adb shell ime disable "$IME" >/dev/null 2>&1 || true; done
 
 tap_id() {
   local id="$1"
@@ -174,7 +178,14 @@ fi
 # dismisses itself); close it either way so the wait and the walk
 # happen on the page behind it, not on the sheet.
 tap_id closeBtn || true
-sleep 15
+sleep 2
+# Round 21: verify the add dialog really closed; if it is still up,
+# tap its x by coordinates (geometry from the round-20 shots) and
+# back out, so the walk never runs against a stuck sheet.
+adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
+adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
+if grep -q '添加订阅源' /tmp/dump.xml; then adb shell input tap 993 553; sleep 1; adb shell input keyevent BACK; sleep 1; fi
+sleep 13
 shot 02-seed-check.png
 adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
 adb exec-out cat /sdcard/dump.xml > shots/seed-dump.xml 2>/dev/null
@@ -203,7 +214,15 @@ shot 04-live.png
 # LiveActivity as before. If seeding failed there is no nowCard and the
 # player steps are skipped — the list page's empty state is what 04
 # shows. All steps are best-effort.
-if tap_id nowCard; then
+# Round 21: the playlist parse sometimes needs longer than the first
+# 15s (round 20's nowCard was not ready and the whole player block
+# was skipped), so retry the tap before giving up on the block.
+NOW_OK=0
+for TRY in 1 2 3 4; do
+  if tap_id nowCard; then NOW_OK=1; break; fi
+  sleep 10
+done
+if [ "$NOW_OK" = "1" ]; then
   # Give the stream time to actually start: in round 12 the player was
   # still buffering 2s after the tap, so the wake tap could not show the
   # controls and the ··· tap missed all three retries (the menu never
@@ -275,14 +294,15 @@ shot 05-my.png
 tap_id addConfig
 sleep 2
 shot 05b-add-dialog.png
-# Round 20: the scan page, opened from the add dialog's scan chip.
-tap_id scanBtn
-sleep 3
-shot 31-scan.png
-adb shell input keyevent BACK
-sleep 1
+# (The scan capture moved to the end of the walk in round 21: the
+# emulator's missing camera makes ZXing show an error dialog, and in
+# round 20 that detour left this dialog stuck open for the whole
+# My-page block.)
 tap_id closeBtn
 sleep 1
+adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
+adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
+if grep -q '添加订阅源' /tmp/dump.xml; then adb shell input tap 993 553; sleep 1; adb shell input keyevent BACK; sleep 1; fi
 # The My page is taller than the screen: scroll down twice and capture
 # the lower half (个性化与智能 / 数据与网络 groups + footer note) so
 # the whole page is checked against the design, not just the top. One
@@ -331,17 +351,29 @@ PYEOF
 setpage() {
   # $1 = My-page row label, $2 = shot base name. Opens the settings
   # subpage, shoots it, scrolls for a second shot, then goes back.
-  if mtap "$1"; then
-    sleep 2
-    shot "$2.png"
-    adb shell input swipe 540 1600 540 600 300
-    sleep 1
-    adb shell input swipe 540 1600 540 600 300
-    sleep 1
-    shot "$2b.png"
+  # Round 21: shots are NOT gated on the tap's exit code (in round 20
+  # every gated shot silently vanished while stray taps wandered the
+  # settings pages); always shoot so a failure is diagnosable, and
+  # verify we are back on the My page (its 我的收藏 row visible)
+  # before returning, pressing BACK again if a sub-sheet or subpage
+  # is still up.
+  mtap "$1" || true
+  sleep 2
+  shot "$2.png"
+  adb shell input swipe 540 1600 540 600 300
+  sleep 1
+  adb shell input swipe 540 1600 540 600 300
+  sleep 1
+  shot "$2b.png"
+  adb shell input keyevent BACK
+  sleep 2
+  for BACKTRY in 1 2; do
+    adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
+    adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
+    if grep -q '我的收藏' /tmp/dump.xml; then break; fi
     adb shell input keyevent BACK
     sleep 2
-  fi
+  done
 }
 
 # Back to the top of the My page for the 常用入口 rows.
@@ -351,10 +383,10 @@ adb shell input swipe 540 600 540 1600 300
 sleep 1
 adb shell input swipe 540 600 540 1600 300
 sleep 1
-if mtap 我的收藏; then sleep 3; shot 10-keep.png; adb shell input keyevent BACK; sleep 2; fi
-if mtap 观看历史; then sleep 3; shot 11-history.png; adb shell input keyevent BACK; sleep 2; fi
-if mtap 我的追更; then sleep 3; shot 12-following.png; adb shell input keyevent BACK; sleep 2; fi
-if mtap 本地文件; then sleep 3; shot 13-files.png; adb shell input keyevent BACK; sleep 2; fi
+mtap 我的收藏 || true; sleep 3; shot 10-keep.png; adb shell input keyevent BACK; sleep 2
+mtap 观看历史 || true; sleep 3; shot 11-history.png; adb shell input keyevent BACK; sleep 2
+mtap 我的追更 || true; sleep 3; shot 12-following.png; adb shell input keyevent BACK; sleep 2
+mtap 本地文件 || true; sleep 3; shot 13-files.png; adb shell input keyevent BACK; sleep 2
 # Settings subpages (upstream pages behind the My-page index rows).
 setpage 播放设置 14-set-player
 setpage 增强功能 15-set-enhance
@@ -365,10 +397,10 @@ setpage TMDB 19-set-tmdb
 setpage "AI 服务" 20-set-ai
 setpage 个性设置 21-set-personal
 # Dialog-style rows: appearance picker, DoH picker, app lock, about.
-if mtap 外观与语言; then sleep 2; shot 22-appearance.png; adb shell input keyevent BACK; sleep 1; fi
-if mtap DoH; then sleep 2; shot 25-doh.png; adb shell input keyevent BACK; sleep 1; fi
-if mtap 应用锁; then sleep 2; shot 23-applock.png; tap_id closeBtn; sleep 1; fi
-if mtap 关于秘桃影视; then sleep 2; shot 24-about.png; adb shell input keyevent BACK; sleep 1; fi
+mtap 外观与语言 || true; sleep 2; shot 22-appearance.png; adb shell input keyevent BACK; sleep 1
+mtap DoH || true; sleep 2; shot 25-doh.png; adb shell input keyevent BACK; sleep 1
+mtap 应用锁 || true; sleep 2; shot 23-applock.png; tap_id closeBtn || true; sleep 1
+mtap 关于秘桃影视 || true; sleep 2; shot 24-about.png; adb shell input keyevent BACK; sleep 1
 
 tap_id navTabVod
 # Round 8's 2s wait only caught the reload spinner.
@@ -376,27 +408,25 @@ sleep 6
 shot 06-home-again.png
 # Round 20: the category page behind a row's 更多, then the search
 # page and a real search's results.
-if mtap 更多; then
-  sleep 4
-  shot 32-category.png
-  adb shell input keyevent BACK
-  sleep 2
-fi
-if tap_id search; then
-  sleep 3
-  shot 26-search.png
-  if tap_id keyword; then
-    adb shell input text '万妖图录传'
-    sleep 1
-    adb shell input keyevent 66
-    sleep 15
-    shot 27-search-results.png
-  fi
-  adb shell input keyevent BACK
+mtap 更多 || true
+sleep 4
+shot 32-category.png
+adb shell input keyevent BACK
+sleep 2
+tap_id search || true
+sleep 3
+shot 26-search.png
+if tap_id keyword; then
+  adb shell input text '万妖图录传'
   sleep 1
-  adb shell input keyevent BACK
-  sleep 1
+  adb shell input keyevent 66
+  sleep 15
+  shot 27-search-results.png
 fi
+adb shell input keyevent BACK
+sleep 1
+adb shell input keyevent BACK
+sleep 1
 
 # Round 15: the picker, VOD player and short-drama player again, with
 # round 14's failure modes fixed:
@@ -546,28 +576,21 @@ sleep 2
 adb shell input tap 540 500
 sleep 1
 shot 08-drama-player.png
-# Open the episode panel (grid + 30-episode segments) for one shot.
-tap_id shortDramaEpisodes
-sleep 3
+# Round 21: the episode panel is now the MiTao bottom sheet (poster
+# header + 简介/选集 tabs + red current cell), opened from the
+# bottom glass bar's 选集 pill (id mitaoDramaEpisodes). Wake-tap it,
+# shoot the 选集 tab, then switch to the 简介 tab for a second shot
+# and close the sheet with BACK.
+tap_id_wake mitaoDramaEpisodes
+sleep 2
 shot 08b-drama-episodes.png
-# Round 17: round 16's panel tap landed while the player was in
-# its error state (the tap hit retry and playback recovered
-# instead). Now that playback is underway, wake the controls and
-# open the panel for real.
-adb shell input tap 540 500
-sleep 1
-if dump_grep 'shortDramaEpisodes'; then
-  cp /tmp/dump.xml shots/drama-dump.xml 2>/dev/null || true
-  # Round 19: tap_id was too slow — its own dump ate the 5s
-  # control window and the dock hid before the tap landed. Wake
-  # the controls again and tap the episodes button's known
-  # position (round 18 hierarchy: bounds [943,1394][1069,1520]).
-  adb shell input tap 540 500
+cp /tmp/dump.xml shots/drama-dump.xml 2>/dev/null || true
+if tap_text '简介'; then
+  sleep 2
+  shot 08c-drama-episodes.png
+  adb shell input keyevent BACK
   sleep 1
-  adb shell input tap 1006 1457
-  sleep 3
 fi
-shot 08c-drama-episodes.png
 adb shell input keyevent BACK
 sleep 1
 adb shell input keyevent BACK
@@ -577,36 +600,61 @@ sleep 2
 
 adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
 adb exec-out cat /sdcard/dump.xml > shots/home-dump.xml 2>/dev/null
+# Round 21: the scan page, captured near the end (round 20's
+# mid-walk scan detour left the add dialog stuck over the My page).
+# Reopen the add dialog and tap its scan chip; the emulator has no
+# camera, so ZXing shows a camera-error dialog — dismiss it, then
+# shoot the scanner UI behind it and back out.
+tap_id navTabSetting
+sleep 2
+tap_id addConfig
+sleep 2
+if tap_id scanBtn; then
+  sleep 3
+  tap_text '确定' || true
+  sleep 1
+  shot 31-scan.png
+  adb shell input keyevent BACK
+  sleep 1
+fi
+tap_id closeBtn || true
+sleep 1
 # Round 20: the app-lock screen, attempted LAST so a failure costs
 # nothing (the run is already complete). The PIN row's first toggle
 # prompts for a PIN and then enables itself; relaunch and capture
 # the lock screen, then try the on-screen pad (digits are text).
+# Round 21: if the walk ended on the launcher (round 20's drama
+# backs exited the app), relaunch first so this runs inside it.
+if ! dump_grep 'id/navTabVod'; then
+  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  sleep 6
+fi
 tap_id navTabSetting
 sleep 2
-if mtap 应用锁; then
-  sleep 2
-  tap_id pinRow
+mtap 应用锁 || true
+sleep 2
+if tap_id pinRow; then
   sleep 2
   adb shell input text '1111'
   sleep 1
   tap_text 确定
   sleep 1
-  tap_id closeBtn
-  sleep 1
-  adb shell am force-stop "$PKG"
-  sleep 1
-  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-  sleep 5
-  shot 34-lock-screen.png
-  tap_text 1
-  sleep 1
-  tap_text 1
-  sleep 1
-  tap_text 1
-  sleep 1
-  tap_text 1
-  sleep 3
-  shot 35-after-unlock.png
 fi
+tap_id closeBtn || true
+sleep 1
+adb shell am force-stop "$PKG"
+sleep 1
+adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
+sleep 5
+shot 34-lock-screen.png
+tap_text 1
+sleep 1
+tap_text 1
+sleep 1
+tap_text 1
+sleep 1
+tap_text 1
+sleep 3
+shot 35-after-unlock.png
 adb logcat -d 2>/dev/null | grep -i -A 8 "FATAL EXCEPTION" | head -60 > shots/crashes.txt
 echo "done"

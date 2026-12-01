@@ -123,6 +123,12 @@
         <item name="cornerSize">50%</item>
     </style>
 
+    <!-- MiTao episode panel: small poster with 8dp corners. -->
+    <style name="ShapeAppearance.WebHTV.MitaoPoster8" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
+    </style>
+
     <!-- MiTao My page (design-built): card rows on the pinned dark page. -->
     <style name="MitaoMyRow">
         <item name="android:layout_width">match_parent</item>
