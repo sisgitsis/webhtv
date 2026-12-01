@@ -2,6 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@drawable/shape_mitao_sheet_bg"
     android:orientation="vertical"
     android:paddingStart="20dp"
     android:paddingTop="10dp"
@@ -16,6 +17,7 @@
         android:paddingTop="13dp"
         android:paddingBottom="13dp"
         android:text="@string/play_cast"
+        android:textColor="@android:color/white"
         android:textSize="15sp" />
 
     <TextView
@@ -26,6 +28,7 @@
         android:paddingTop="13dp"
         android:paddingBottom="13dp"
         android:text="@string/mitao_share_action"
+        android:textColor="@android:color/white"
         android:textSize="15sp" />
 
     <TextView
@@ -36,6 +39,7 @@
         android:paddingTop="13dp"
         android:paddingBottom="13dp"
         android:text="@string/mitao_more_pip"
+        android:textColor="@android:color/white"
         android:textSize="15sp" />
 
     <LinearLayout
@@ -53,12 +57,14 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/player_background"
-            android:textSize="15sp" />
+            android:textColor="@android:color/white"
+        android:textSize="15sp" />
 
         <TextView
             android:id="@+id/backgroundState"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textColor="#B3FFFFFF"
             android:textSize="13sp" />
 
     </LinearLayout>
@@ -71,13 +77,14 @@
         android:paddingTop="13dp"
         android:paddingBottom="13dp"
         android:text="@string/mitao_more_mute"
+        android:textColor="@android:color/white"
         android:textSize="15sp" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="6dp"
-        android:background="?attr/colorOutlineVariant" />
+        android:background="#33FFFFFF" />
 
     <TextView
         android:id="@+id/cancel"
@@ -88,6 +95,7 @@
         android:paddingTop="13dp"
         android:paddingBottom="7dp"
         android:text="@string/mitao_share_cancel"
+        android:textColor="@android:color/white"
         android:textSize="15sp" />
 
 </LinearLayout>

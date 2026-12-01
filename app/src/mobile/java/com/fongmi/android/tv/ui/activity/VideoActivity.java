@@ -2855,7 +2855,6 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
             restoreDefaultVideoLayout();
             restoreFlagAndEpisodeFromTmdb();
             setNativeDetailInfoVisible(true);
-            mBinding.search.setVisibility(View.VISIBLE);
             if (mBinding.videoShadow != null) mBinding.videoShadow.setVisibility(View.VISIBLE);
             android.util.Log.d("VideoActivity", "setDetail - 调用 showContent()");
             mBinding.progressLayout.showContent();
@@ -9479,7 +9478,6 @@ private void checkOrientation() {
         setOriginalEnhancedActionVisibility(false);
         mBinding.name.setText(item.getName());
         mBinding.name.setVisibility(View.VISIBLE);
-        mBinding.search.setVisibility(View.VISIBLE);
         if (mBinding.videoShadow != null) mBinding.videoShadow.setVisibility(View.VISIBLE);
         setText(item);
         mBinding.progressLayout.showContent();

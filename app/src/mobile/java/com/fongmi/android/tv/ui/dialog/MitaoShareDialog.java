@@ -93,6 +93,7 @@ public class MitaoShareDialog {
         TextView label = new TextView(context);
         label.setText(target.label());
         label.setTextSize(11);
+        label.setTextColor(Color.WHITE);
         label.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         labelParams.topMargin = (int) (6 * context.getResources().getDisplayMetrics().density);

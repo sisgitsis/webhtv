@@ -214,6 +214,13 @@ if tap_id nowCard; then
   shot 04b-live-controls.png
   open_live_menu
   shot 04c-live-more.png
+  # Round 16: from the open more menu, open the share sheet and shoot
+  # it (dark sheet + app targets + copy row), then close it.
+  tap_text 分享
+  sleep 2
+  shot 04e-live-share.png
+  adb shell input keyevent BACK
+  sleep 1
   adb shell input tap 540 300
   sleep 1
   adb shell input keyevent BACK
@@ -371,7 +378,20 @@ if dump_grep '暂无播放数据'; then
 fi
 adb shell input tap 540 500
 sleep 1
+# Round 16: the first fullscreen entry shows the system's immersive
+# hint ("Viewing full screen" / "Got it") over the player — dismiss
+# it, re-wake the controls, then shoot. No-op when it never appears.
+tap_text "Got it"
+sleep 2
+adb shell input tap 540 500
+sleep 1
 shot 08-drama-player.png
+# Open the episode panel (grid + 30-episode segments) for one shot.
+tap_id shortDramaEpisodes
+sleep 3
+shot 08b-drama-episodes.png
+adb shell input keyevent BACK
+sleep 1
 adb shell input keyevent BACK
 sleep 2
 
