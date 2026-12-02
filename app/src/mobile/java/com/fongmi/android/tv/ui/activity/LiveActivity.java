@@ -1109,7 +1109,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         // bottom row (play/pause, seek, speed, channels). The text
         // action strip, info, diagnostics and the resolution readout
         // are hidden; the locked state is left to the generic rules.
-        boolean mitaoFs = isFullscreen() && !isLock();
+        boolean mitaoFs = Util.isFullscreen(this) && !isLock();
         if (mitaoFs) {
             mBinding.control.info.setVisibility(View.GONE);
             mBinding.control.osdDiagnostics.setVisibility(View.GONE);
@@ -1532,7 +1532,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         String text = service() == null ? "" : player().getSizeText();
         mBinding.control.size.setText(text);
         // MiTao design: no resolution readout in the fullscreen top bar.
-        mBinding.control.size.setVisibility(text.isEmpty() || isFullscreen() ? View.GONE : View.VISIBLE);
+        mBinding.control.size.setVisibility(text.isEmpty() || Util.isFullscreen(this) ? View.GONE : View.VISIBLE);
     }
 
     private void resetAdapter() {
