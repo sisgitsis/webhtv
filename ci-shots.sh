@@ -551,15 +551,20 @@ CATOPEN=0
 for TRY in 1 2; do
   adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
   adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
-  if grep -q 'filterBar' /tmp/dump.xml; then CATOPEN=1; break; fi
+  # Open = the filter bar exists OR we simply left home (nav tabs
+  # gone). The bar alone is not a reliable marker: for a class with
+  # no filters it stays GONE and never appears in the dump — that
+  # fooled this check for three rounds.
+  if grep -q 'filterBar' /tmp/dump.xml || ! grep -q 'id/navTabVod' /tmp/dump.xml; then CATOPEN=1; break; fi
   if [ "$TRY" = 1 ]; then tap_text_contains 更多 || true; sleep 4; fi
 done
 shot 32-category.png
-# Round 27: leave FolderActivity via back_to_home — it presses BACK
-# until the home tabs appear (with launcher recovery). The round-26
-# filterBar check was useless exactly when the class has no filters:
-# the bar is GONE then, so the check passed while still inside.
-if [ "$CATOPEN" = 1 ]; then back_to_home; sleep 1; fi
+# Leave FolderActivity via back_to_home — it presses BACK until the
+# home tabs appear (with launcher recovery). Run it unconditionally:
+# on home it returns at once, and a misread CATOPEN can no longer
+# strand the walk inside the category page.
+back_to_home
+sleep 1
 ensure_in_app
 tap_id search || true
 sleep 3
