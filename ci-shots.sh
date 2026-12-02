@@ -580,10 +580,11 @@ sleep 1
 adb shell input keyevent 66
 sleep 15
 if ! dump_grep '万妖图录传'; then
-  # The hot-list chips only FILL the keyword field (round 31's tap
-  # landed and nothing navigated) — submit with ENTER afterwards.
-  # Coordinate tap on the 醒来 chip, no dump involved.
-  adb shell input tap 74 490
+  # Tap the 醒来 chip by coordinates, no dump involved. (Round 32's
+  # y=490 was an eyeball estimate and landed above the chip; the
+  # measured centre of the chip on the 1080x2400 frame is (87,550).
+  # The chip's own click handler submits the search directly.)
+  adb shell input tap 87 550
   sleep 1
   adb shell input keyevent 66
   sleep 15
