@@ -52,6 +52,7 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
@@ -384,6 +385,13 @@ public class MitaoDramaFragment extends BaseFragment {
         List<Class> types = new ArrayList<>();
         types.add(type);
         result.setTypes(types);
+        // Carry the class's own filters into FolderActivity — without
+        // them the category page's filter bar can never render.
+        if (type.getFilters() != null && !type.getFilters().isEmpty()) {
+            LinkedHashMap<String, List<Filter>> filters = new LinkedHashMap<>();
+            filters.put(type.getTypeId(), new ArrayList<>(type.getFilters()));
+            result.setFilters(filters);
+        }
         FolderActivity.start(requireActivity(), mSite.getKey(), result);
     }
 

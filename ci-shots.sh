@@ -333,12 +333,17 @@ if tap_id nowCard; then
   sleep 2
 fi
 dismiss_hint
+# Round 26: the live block can end on the launcher (round 25's 03b
+# and 05 were both the launcher) — make sure the app is foreground
+# before re-shooting the drama page and moving on to My.
+ensure_in_app
 # Second look at the drama page: by now its spider has had ~40s total,
 # so a slow first load should have landed.
 tap_id navTabDrama
 sleep 3
 shot 03b-drama.png
 
+ensure_in_app
 tap_id navTabSetting
 sleep 3
 shot 05-my.png
@@ -534,6 +539,10 @@ for TRY in 1 2; do
 done
 shot 32-category.png
 if [ "$CATOPEN" = 1 ]; then adb shell input keyevent BACK; sleep 2; fi
+# Round 26: one BACK sometimes leaves FolderActivity up (round 25's
+# "search" shot was the category page again) — verify the exit and
+# press once more if the filter bar is still there.
+if [ "$CATOPEN" = 1 ] && dump_grep 'filterBar'; then adb shell input keyevent BACK; sleep 2; fi
 ensure_in_app
 tap_id search || true
 sleep 3
@@ -686,7 +695,17 @@ fi
 # tap on the hero opened the player IN LANDSCAPE, which crashed on
 # the portrait-only detail view (fixed in the app since; still, do
 # not tap blind).
-if dump_grep 'mitaoMore'; then
+LANDOK=0
+if dump_grep 'mitaoMore'; then LANDOK=1; fi
+if [ "$LANDOK" = 0 ]; then
+  # Controls asleep hide the ··· button from the accessibility tree
+  # entirely (round 25's gate failed for exactly this) — wake the
+  # player with a centre tap and check again.
+  adb shell input tap 540 500
+  sleep 1
+  if dump_grep 'mitaoMore'; then LANDOK=1; fi
+fi
+if [ "$LANDOK" = 1 ]; then
   adb shell settings put system accelerometer_rotation 0
   adb shell settings put system user_rotation 1
   sleep 3
@@ -764,6 +783,13 @@ shot 08-drama-player.png
 dismiss_hint
 tap_id_wake mitaoDramaEpisodes
 sleep 2
+# Round 26: if the id tap missed (round 25's uiautomator dump crash
+# starved it), fall back to the bar's on-screen centre — geometry
+# from round 25's drama player shot.
+if ! dump_grep '简介'; then
+  adb shell input tap 450 2325
+  sleep 2
+fi
 shot 08b-drama-episodes.png
 cp /tmp/dump.xml shots/drama-dump.xml 2>/dev/null || true
 if tap_text '简介'; then

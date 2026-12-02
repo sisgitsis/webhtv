@@ -6179,9 +6179,9 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         // 进度条旁的全屏按钮只根据锁定状态和短剧模式显示。
         mBinding.control.fullscreen.setVisibility(isLock() || shortDrama ? View.GONE : View.VISIBLE);
         mBinding.control.keep.setVisibility(mHistory == null ? View.GONE : View.VISIBLE);
-        mBinding.control.nightMode.setVisibility(mHistory == null ? View.GONE : View.VISIBLE);
+        mBinding.control.nightMode.setVisibility(shortDrama || mHistory == null ? View.GONE : View.VISIBLE);
         // 电池+时间与沉浸融合模式内联播放器同规则：全屏、未锁定且已开始播放才显示。
-        mBinding.control.batteryInfo.setVisibility(isFullscreen() && !isLock() && mHistory != null && !player().isEmpty() ? View.VISIBLE : View.GONE);
+        mBinding.control.batteryInfo.setVisibility(isFullscreen() && !shortDrama && !isLock() && mHistory != null && !player().isEmpty() ? View.VISIBLE : View.GONE);
         updateBatteryInfo();
         boolean showPlayParams = PlayerButtonSetting.isVisible(PlayerButtonSetting.PLAY_PARAMS);
         mBinding.control.action.playParams.setVisibility(showPlayParams ? View.VISIBLE : View.GONE);
@@ -6195,10 +6195,13 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         // 锁定方向的机型会永久看不到控制台。ResUtil.isLand 作为额外兜底（竖屏视频被强制横屏时）。
         boolean isLandscapeFullscreen = isFullscreen() && (!player().isPortrait() || ResUtil.isLand(this));
         mBinding.control.action.getRoot().setVisibility(isLandscapeFullscreen || isFusionPlayerActionsDocked() ? View.VISIBLE : View.GONE);
-        mBinding.control.right.lock.setVisibility(isFullscreen() ? View.VISIBLE : View.GONE);
-        mBinding.control.info.setVisibility(player().isEmpty() ? View.GONE : View.VISIBLE);
+        // These generic rules run after the short-drama trim above, so
+        // they must respect it — otherwise lock/info/cast/night-mode
+        // resurrect in the drama player (seen in round 25's shots).
+        mBinding.control.right.lock.setVisibility(isFullscreen() && !shortDrama ? View.VISIBLE : View.GONE);
+        mBinding.control.info.setVisibility(shortDrama || player().isEmpty() ? View.GONE : View.VISIBLE);
         // 顶部投屏图标只根据全屏和播放状态显示。
-        mBinding.control.cast.setVisibility(isFullscreen() && mHistory != null && !player().isEmpty() ? View.VISIBLE : View.GONE);
+        mBinding.control.cast.setVisibility(isFullscreen() && !shortDrama && mHistory != null && !player().isEmpty() ? View.VISIBLE : View.GONE);
         mBinding.control.center.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.bottom.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.back.setVisibility(isLock() ? View.GONE : View.VISIBLE);
