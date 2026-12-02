@@ -152,6 +152,23 @@ PYEOF
   return 1
 }
 
+back_to_home() {
+  for attempt in 1 2 3; do
+    if dump_grep 'id/navTabVod'; then
+      return 0
+    fi
+    adb shell input keyevent BACK
+    sleep 2
+  done
+  # Round 25: BACKs do nothing on the launcher (round 24's drama
+  # block died there) — relaunch the app instead.
+  if dump_grep 'Play Store'; then
+    adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+    sleep 6
+  fi
+  dump_grep 'id/navTabVod'
+}
+
 open_live_menu() {
   for attempt in 1 2 3 4; do
     adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
@@ -601,23 +618,6 @@ PYEOF
   return 1
 }
 
-back_to_home() {
-  for attempt in 1 2 3; do
-    if dump_grep 'id/navTabVod'; then
-      return 0
-    fi
-    adb shell input keyevent BACK
-    sleep 2
-  done
-  # Round 25: BACKs do nothing on the launcher (round 24's drama
-  # block died there) — relaunch the app instead.
-  if dump_grep 'Play Store'; then
-    adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-    sleep 6
-  fi
-  dump_grep 'id/navTabVod'
-}
-
 ensure_in_app
 tap_id switchSite
 sleep 2
@@ -717,8 +717,12 @@ if [ "$LANDOK" = 1 ]; then
   # control bar. Enter fullscreen first, then wake + tap speed.
   tap_id_wake fullscreen || true
   sleep 2
+  # Entering fullscreen pops the system's immersive hint over the
+  # controls (round 27's 40 was all hint) — dismiss it first.
+  dismiss_hint
   tap_id_wake speed || true
   sleep 1
+  dismiss_hint
   shot 40-speed-pop.png
   adb shell input tap 600 400
   sleep 1
