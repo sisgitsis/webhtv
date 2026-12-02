@@ -569,22 +569,28 @@ ensure_in_app
 tap_id search || true
 sleep 3
 shot 26-search.png
-# Round 30: the keyword field is transparent, and in round 29 the
-# uiautomator dumper crashed on this step's own verify dump, so the
-# single gated attempt never typed. Type first, verify afterwards by
-# the keyword itself (present in the results toolbar once submitted,
-# absent from the search home page), and retry the entry once.
-for SENTRY in 1 2; do
-  tap_id keyword || { adb shell input tap 540 210; sleep 1; }
-  adb shell input text '万妖图录传'
-  sleep 1
-  adb shell input keyevent 66
+# Round 31: adb's `input text` cannot send CJK characters at all —
+# that, not the taps, is why the typed keyword never landed in six
+# rounds. Try typing anyway, then fall back to a hot-list chip: a
+# chip tap runs the exact same search path (onItemClick) and lands
+# on the same results page.
+tap_id keyword || { adb shell input tap 540 210; sleep 1; }
+adb shell input text '万妖图录传'
+sleep 1
+adb shell input keyevent 66
+sleep 15
+if ! dump_grep '万妖图录传'; then
+  tap_text '醒来' || tap_text '战狼2' || true
   sleep 15
-  if dump_grep '万妖图录传'; then break; fi
+fi
+if ! dump_grep '醒来\|战狼2' && dump_grep '电视榜'; then
+  # Still on the search home — re-enter and try the chip once more.
   ensure_in_app
   tap_id search || true
   sleep 3
-done
+  tap_text '醒来' || true
+  sleep 15
+fi
 shot 27-search-results.png
 adb shell input keyevent BACK
 sleep 1
