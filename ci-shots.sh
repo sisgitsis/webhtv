@@ -580,15 +580,20 @@ sleep 1
 adb shell input keyevent 66
 sleep 15
 if ! dump_grep '万妖图录传'; then
-  tap_text '醒来' || tap_text '战狼2' || true
+  # The hot-list chips only FILL the keyword field (round 31's tap
+  # landed and nothing navigated) — submit with ENTER afterwards.
+  # Coordinate tap on the 醒来 chip, no dump involved.
+  adb shell input tap 74 490
+  sleep 1
+  adb shell input keyevent 66
   sleep 15
 fi
-if ! dump_grep '醒来\|战狼2' && dump_grep '电视榜'; then
-  # Still on the search home — re-enter and try the chip once more.
-  ensure_in_app
-  tap_id search || true
-  sleep 3
+if dump_grep '电视榜'; then
+  # Still on the search home (the results page has no hot lists) —
+  # one id-based attempt with the same ENTER submit.
   tap_text '醒来' || true
+  sleep 1
+  adb shell input keyevent 66
   sleep 15
 fi
 shot 27-search-results.png
