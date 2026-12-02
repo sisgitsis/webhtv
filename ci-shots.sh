@@ -335,7 +335,19 @@ fi
 # Round 20: the live player in landscape (channel/EPG side panel).
 tap_id navTabLive
 sleep 3
-if tap_id nowCard; then
+# Round 34: the list can be scrolled from the earlier live steps, so
+# the now-card is off-screen and its tap fails (30/53 missing this
+# round) — scroll back to the top, retry the tap once, then gate on
+# the player's control bar being in the tree after a wake tap.
+adb shell input swipe 540 800 540 1600 300
+sleep 1
+if ! tap_id nowCard; then
+  sleep 3
+  tap_id nowCard || true
+fi
+adb shell input tap 540 500
+sleep 1
+if dump_grep 'mitaoMore'; then
   sleep 8
   adb shell settings put system accelerometer_rotation 0
   adb shell settings put system user_rotation 1
@@ -663,8 +675,20 @@ PYEOF
 }
 
 ensure_in_app
-tap_id switchSite
+# Round 34: the search block can leave the walk sitting on the
+# search page (round 34's 09/50/51 all showed it and the picker was
+# never exercised) — go home first, and if the picker did not open,
+# go home and retry once.
+back_to_home
+sleep 1
+tap_id switchSite || true
 sleep 2
+if ! dump_grep 'editToggle'; then
+  back_to_home
+  sleep 1
+  tap_id switchSite || true
+  sleep 2
+fi
 shot 09-site-picker.png
 # Batch 13: edit mode grows in-row 移到 buttons on every row (the
 # old system chooser dialog is gone) and the search box filters.
@@ -760,16 +784,27 @@ if [ "$LANDOK" = 1 ]; then
   adb shell settings put system accelerometer_rotation 0
   adb shell settings put system user_rotation 1
   sleep 3
-  adb shell input tap 1200 500
-  sleep 1
+  # Round 34: rotation + a single fullscreen tap both missed this
+  # round (28/40 came out portrait). Retry until the fullscreen-only
+  # chrome is actually in the accessibility tree: asleep/GONE views
+  # are absent from the dump, so mitaoFsEpisodes only appears once
+  # the new fullscreen bar is really showing. The fullscreen button
+  # is a toggle — do not tap it again after this loop.
+  FSOK=0
+  for attempt in 1 2 3; do
+    adb shell input tap 1200 500
+    sleep 1
+    tap_id_wake fullscreen || true
+    sleep 2
+    dismiss_hint
+    adb shell input tap 1200 500
+    sleep 1
+    if dump_grep 'mitaoFsEpisodes'; then FSOK=1; break; fi
+    adb shell settings put system user_rotation 1
+    sleep 2
+  done
+  echo "fullscreen chrome reached: $FSOK"
   shot 28-vod-land.png
-  # Round 27: rotation alone only swaps the layout — the player is
-  # not fullscreen yet, and the speed button lives in the fullscreen
-  # control bar. Enter fullscreen first, then wake + tap speed.
-  tap_id_wake fullscreen || true
-  sleep 2
-  # Entering fullscreen pops the system's immersive hint over the
-  # controls (round 27's 40 was all hint) — dismiss it first.
   dismiss_hint
   tap_id_wake speed || true
   sleep 1
@@ -887,28 +922,44 @@ fi
 # flag in the portrait body and reopen the panel — its header must
 # show that flag's own 全N集 (the phone report claimed every drama
 # shows only 3 episodes; this proves what each flag really carries).
+# Round 34: in a drama session the flags live only inside the
+# episode panel (there is no :id/flag strip in the player tree, so
+# the old extraction never matched). Reopen the panel and pick the
+# second flag capsule among its clickable text views, skipping the
+# tabs, the segment tabs and episode numbers.
+dismiss_hint
+tap_id_wake mitaoDramaEpisodes || true
+sleep 2
+if ! dump_grep '简介'; then
+  adb shell input tap 450 2325
+  sleep 2
+fi
 adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
 adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
 FLAGXY="$(python3 - <<'PYEOF'
 import re
 data = open('/tmp/dump.xml', encoding='utf-8', errors='ignore').read()
-m = re.search(r'resource-id="[^"]*:id/flag"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', data)
-if m:
-    x1, y1, x2, y2 = map(int, m.groups())
-    # second flag capsule: a quarter across the flag strip, mid-height
-    print(str(x1 + (x2 - x1) // 4) + ' ' + str((y1 + y2) // 2))
+cands = []
+for m in re.finditer(r'text="([^"]*)"[^>]*clickable="true"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', data):
+    text = m.group(1)
+    x1, y1, x2, y2 = map(int, m.groups()[1:])
+    if not text or len(text) > 14: continue
+    if re.fullmatch(r'\d+(-\d+)?', text): continue
+    if text in ('简介', '选集'): continue
+    if y1 < 600 or (y2 - y1) > 140: continue
+    cands.append((y1, x1, (x1 + x2) // 2, (y1 + y2) // 2))
+cands.sort()
+if len(cands) >= 2:
+    row_y = cands[0][0]
+    row = [c for c in cands if abs(c[0] - row_y) < 60]
+    row.sort(key=lambda c: c[1])
+    if len(row) >= 2:
+        print(str(row[1][2]) + ' ' + str(row[1][3]))
 PYEOF
 )"
 if [ -n "$FLAGXY" ]; then
   adb shell input tap $FLAGXY
-  sleep 10
-  dismiss_hint
-  tap_id_wake mitaoDramaEpisodes || true
-  sleep 2
-  if ! dump_grep '简介'; then
-    adb shell input tap 450 2325
-    sleep 2
-  fi
+  sleep 8
   shot 52-drama-flag2-panel.png
   adb shell input keyevent BACK
   sleep 1

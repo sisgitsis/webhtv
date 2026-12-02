@@ -20,7 +20,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:singleLine="true"
-            android:textColor="#FFFFFFFF"
+            android:textColor="@color/mitao_text"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -29,7 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:padding="4dp"
-            android:textColor="#B3FFFFFF"
+            android:textColor="@color/mitao_text2"
             android:textSize="13sp" />
 
     </LinearLayout>
