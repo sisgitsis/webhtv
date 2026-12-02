@@ -569,13 +569,23 @@ ensure_in_app
 tap_id search || true
 sleep 3
 shot 26-search.png
-if tap_id keyword || { adb shell input tap 540 210; sleep 1; dump_grep 'id/keyword'; }; then
+# Round 30: the keyword field is transparent, and in round 29 the
+# uiautomator dumper crashed on this step's own verify dump, so the
+# single gated attempt never typed. Type first, verify afterwards by
+# the keyword itself (present in the results toolbar once submitted,
+# absent from the search home page), and retry the entry once.
+for SENTRY in 1 2; do
+  tap_id keyword || { adb shell input tap 540 210; sleep 1; }
   adb shell input text '万妖图录传'
   sleep 1
   adb shell input keyevent 66
   sleep 15
-  shot 27-search-results.png
-fi
+  if dump_grep '万妖图录传'; then break; fi
+  ensure_in_app
+  tap_id search || true
+  sleep 3
+done
+shot 27-search-results.png
 adb shell input keyevent BACK
 sleep 1
 ensure_in_app
