@@ -220,8 +220,11 @@ public class MitaoHomeFragment extends BaseFragment {
         mHomeModel.homeContent();
     }
 
+    private LinkedHashMap<String, List<Filter>> mHomeFilters;
+
     private void onHomeResult(Result result) {
         if (mBinding == null || result == null || mSite == null) return;
+        mHomeFilters = result.getFilters();
         // Hero: prefer items that actually have a poster.
         List<Vod> hero = new ArrayList<>();
         for (Vod item : result.getList()) {
@@ -387,11 +390,15 @@ public class MitaoHomeFragment extends BaseFragment {
         List<Class> types = new ArrayList<>();
         types.add(type);
         result.setTypes(types);
-        // Carry the class's own filters into FolderActivity — without
-        // them the category page's filter bar can never render.
-        if (type.getFilters() != null && !type.getFilters().isEmpty()) {
+        // Carry the class's filters into FolderActivity — without
+        // them the category page's filter bar can never render. The
+        // home result's own map wins; the class's attached list is
+        // the fallback (either may be the one the spider filled).
+        List<Filter> classFilters = mHomeFilters == null ? null : mHomeFilters.get(type.getTypeId());
+        if (classFilters == null || classFilters.isEmpty()) classFilters = type.getFilters();
+        if (classFilters != null && !classFilters.isEmpty()) {
             LinkedHashMap<String, List<Filter>> filters = new LinkedHashMap<>();
-            filters.put(type.getTypeId(), new ArrayList<>(type.getFilters()));
+            filters.put(type.getTypeId(), new ArrayList<>(classFilters));
             result.setFilters(filters);
         }
         FolderActivity.start(requireActivity(), mSite.getKey(), result);

@@ -538,11 +538,11 @@ for TRY in 1 2; do
   if [ "$TRY" = 1 ]; then tap_text_contains 更多 || true; sleep 4; fi
 done
 shot 32-category.png
-if [ "$CATOPEN" = 1 ]; then adb shell input keyevent BACK; sleep 2; fi
-# Round 26: one BACK sometimes leaves FolderActivity up (round 25's
-# "search" shot was the category page again) — verify the exit and
-# press once more if the filter bar is still there.
-if [ "$CATOPEN" = 1 ] && dump_grep 'filterBar'; then adb shell input keyevent BACK; sleep 2; fi
+# Round 27: leave FolderActivity via back_to_home — it presses BACK
+# until the home tabs appear (with launcher recovery). The round-26
+# filterBar check was useless exactly when the class has no filters:
+# the bar is GONE then, so the check passed while still inside.
+if [ "$CATOPEN" = 1 ]; then back_to_home; sleep 1; fi
 ensure_in_app
 tap_id search || true
 sleep 3
@@ -712,10 +712,11 @@ if [ "$LANDOK" = 1 ]; then
   adb shell input tap 1200 500
   sleep 1
   shot 28-vod-land.png
-  # Round 25: the speed popover attempt belongs here — in fullscreen
-  # the control bar's speed button is really tappable, unlike the
-  # portrait attempt earlier (which keeps missing it). This shot
-  # overwrites the portrait 40 when it runs.
+  # Round 27: rotation alone only swaps the layout — the player is
+  # not fullscreen yet, and the speed button lives in the fullscreen
+  # control bar. Enter fullscreen first, then wake + tap speed.
+  tap_id_wake fullscreen || true
+  sleep 2
   tap_id_wake speed || true
   sleep 1
   shot 40-speed-pop.png
