@@ -14,7 +14,7 @@
         android:id="@+id/rowPoster"
         android:layout_width="44dp"
         android:layout_height="60dp"
-        android:background="#26242F"
+        android:background="@color/mitao_tile"
         android:scaleType="centerCrop"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.WebHTV.MitaoPoster8" />
 
@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:singleLine="true"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/mitao_text"
             android:textSize="14.5sp"
             android:textStyle="bold" />
 
@@ -42,7 +42,7 @@
             android:layout_marginTop="3dp"
             android:ellipsize="end"
             android:singleLine="true"
-            android:textColor="#99FFFFFF"
+            android:textColor="@color/mitao_text2"
             android:textSize="11.5sp" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -55,7 +55,7 @@
             android:paddingTop="2dp"
             android:paddingEnd="6dp"
             android:paddingBottom="2dp"
-            android:textColor="#99FFFFFF"
+            android:textColor="@color/mitao_text2"
             android:textSize="10.5sp"
             android:textStyle="bold" />
     </androidx.appcompat.widget.LinearLayoutCompat>

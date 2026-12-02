@@ -138,6 +138,14 @@
     <string name="home2_kind_vod">影視</string>
     <string name="home2_kind_drama">短劇</string>
     <string name="home2_kind_live">直播</string>
+    <string name="mitao_picker_sub">目前訂閱源 %1$s · 僅顯示%2$s類介面，共 %3$d 個，點擊即可切換</string>
+    <string name="mitao_picker_sub_edit">目前訂閱源 %1$s · 僅顯示%2$s類介面，共 %3$d 個 · 編輯中，點右側按鈕移到其他頁</string>
+    <string name="mitao_picker_search_hint">搜尋介面名稱</string>
+    <string name="mitao_move_to">移到%1$s</string>
+    <string name="mitao_moved">已移到%1$s</string>
+    <string name="mitao_lp_live_title">頻道 · 節目單</string>
+    <string name="mitao_badge_live">直播中</string>
+    <string name="mitao_fs_channels">頻道</string>
     <string name="home2_recommend">熱門推薦</string>
     <string name="mitao_share_title">分享到</string>
     <string name="mitao_share_copy">複製文案</string>

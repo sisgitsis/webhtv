@@ -343,6 +343,13 @@ if tap_id nowCard; then
   adb shell input tap 1200 500
   sleep 1
   shot 30-live-land.png
+  # Batch 13: the fullscreen live chrome is the design's minimal
+  # bar, and 频道 opens the right-edge channel/EPG side panel.
+  tap_id_wake mitaoFsChannels || true
+  sleep 3
+  shot 53-live-lp-panel.png
+  adb shell input tap 300 500
+  sleep 1
   adb shell settings put system user_rotation 0
   adb shell settings put system accelerometer_rotation 1
   sleep 2
@@ -526,7 +533,17 @@ setpage 个性设置 21-set-personal
 # the foreground — in rounds 22/23 the taps wandered the home page and
 # the BACKs exited to the launcher, losing all four shots.
 ensure_my_page
-mtap 外观与语言 || true; sleep 2; shot 22-appearance.png; adb shell input keyevent BACK; sleep 1
+mtap 外观与语言 || true; sleep 2; shot 22-appearance.png
+# Batch 13: theme mode must visibly flip the MiTao pages (they used
+# to hardcode the dark palette, so 浅色 changed nothing). Flip to
+# light, shoot the appearance page + My + home, then restore dark
+# so the rest of the walk keeps its usual baseline.
+tap_id chipLight || true; sleep 3; shot 41-theme-light.png
+adb shell input keyevent BACK; sleep 1; shot 42-theme-light-my.png
+tap_id navTabVod || true; sleep 3; shot 43-theme-light-home.png
+tap_id navTabSetting || true; sleep 2
+mtap 外观与语言 || true; sleep 2; tap_id chipDark || true; sleep 3
+adb shell input keyevent BACK; sleep 1
 mtap DoH || true; sleep 2; shot 25-doh.png; adb shell input keyevent BACK; sleep 1
 mtap 应用锁 || true; sleep 2; shot 23-applock.png; tap_id closeBtn || true; sleep 1
 mtap 关于秘桃影视 || true; sleep 2; shot 24-about.png; adb shell input keyevent BACK; sleep 1
@@ -649,6 +666,13 @@ ensure_in_app
 tap_id switchSite
 sleep 2
 shot 09-site-picker.png
+# Batch 13: edit mode grows in-row 移到 buttons on every row (the
+# old system chooser dialog is gone) and the search box filters.
+# Screenshot only — never tap a move button here, it would
+# reclassify a site the later blocks depend on.
+tap_id editToggle || true; sleep 1; shot 50-picker-edit.png
+tap_id search || true; sleep 1; adb shell input text 360; sleep 1; shot 51-picker-search.png
+adb shell input keyevent BACK; sleep 1
 adb shell input tap 540 300
 sleep 1
 # Second home row, first poster: a series, so the player page carries
@@ -753,6 +777,35 @@ if [ "$LANDOK" = 1 ]; then
   shot 40-speed-pop.png
   adb shell input tap 600 400
   sleep 1
+  # Batch 13: the fullscreen chrome is now the design's minimal bar
+  # (back + title + ···, one bottom row). The ··· sheet must render
+  # whole in fullscreen (it used to clip off the bottom edge), and
+  # 选集 opens the right-edge side panel instead of a bottom dialog.
+  tap_id_wake mitaoMore || true
+  sleep 1
+  dismiss_hint
+  shot 44-fs-more.png
+  adb shell input keyevent BACK
+  sleep 1
+  tap_id_wake mitaoFsEpisodes || true
+  sleep 2
+  shot 45-fs-lp-panel.png
+  adb shell input tap 1900 400
+  sleep 2
+  shot 46-fs-lp-after.png
+  adb shell input tap 300 500
+  sleep 1
+  # Batch 13: 悬窗 from the ··· menu must actually enter PiP (the
+  # menu handler used to be gated by a portrait-button visibility
+  # predicate that forbids fullscreen). The shot should show the
+  # launcher with a small PiP window; ensure_in_app relaunches,
+  # which also pops the app back out of PiP.
+  tap_id_wake mitaoMore || true
+  sleep 1
+  tap_text 悬窗 || true
+  sleep 3
+  shot 47-pip.png
+  ensure_in_app
 else
   shot 28-vod-land.png
 fi
@@ -827,6 +880,36 @@ cp /tmp/dump.xml shots/drama-dump.xml 2>/dev/null || true
 if tap_text '简介'; then
   sleep 2
   shot 08c-drama-episodes.png
+  adb shell input keyevent BACK
+  sleep 1
+fi
+# Batch 13: episode counts are per-flag data. Switch to the second
+# flag in the portrait body and reopen the panel — its header must
+# show that flag's own 全N集 (the phone report claimed every drama
+# shows only 3 episodes; this proves what each flag really carries).
+adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
+adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
+FLAGXY="$(python3 - <<'PYEOF'
+import re
+data = open('/tmp/dump.xml', encoding='utf-8', errors='ignore').read()
+m = re.search(r'resource-id="[^"]*:id/flag"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', data)
+if m:
+    x1, y1, x2, y2 = map(int, m.groups())
+    # second flag capsule: a quarter across the flag strip, mid-height
+    print(str(x1 + (x2 - x1) // 4) + ' ' + str((y1 + y2) // 2))
+PYEOF
+)"
+if [ -n "$FLAGXY" ]; then
+  adb shell input tap $FLAGXY
+  sleep 10
+  dismiss_hint
+  tap_id_wake mitaoDramaEpisodes || true
+  sleep 2
+  if ! dump_grep '简介'; then
+    adb shell input tap 450 2325
+    sleep 2
+  fi
+  shot 52-drama-flag2-panel.png
   adb shell input keyevent BACK
   sleep 1
 fi

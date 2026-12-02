@@ -36,7 +36,7 @@
         android:layout_weight="1"
         android:ellipsize="end"
         android:singleLine="true"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/mitao_text"
         android:textSize="18sp"
         android:textStyle="bold" />
 </androidx.appcompat.widget.LinearLayoutCompat>

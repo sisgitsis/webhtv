@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MiTao semantic palette (light). Dark values live in values-night/mitao_colors.xml.
+     Page surfaces must reference these instead of hardcoded hex so the
+     theme-mode switch (light/dark/system) actually restyles MiTao pages. -->
+<resources>
+    <color name="mitao_bg">#F4F4F7</color>
+    <color name="mitao_card">#FFFFFF</color>
+    <color name="mitao_sheet">#FFFFFF</color>
+    <color name="mitao_chip_off">#E9E9EE</color>
+    <color name="mitao_input_bg">#E9E9EE</color>
+    <color name="mitao_tile">#ECECF1</color>
+    <color name="mitao_text">#1C1C21</color>
+    <color name="mitao_text2">#6F6F78</color>
+    <color name="mitao_text3">#9A9AA3</color>
+    <color name="mitao_icon">#26262C</color>
+    <color name="mitao_nav_bg">#D9FFFFFF</color>
+    <color name="mitao_divider">#14000000</color>
+    <color name="mitao_cell_bg">#0A000000</color>
+    <color name="mitao_ep_bg">#F7FFFFFF</color>
+</resources>

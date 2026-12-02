@@ -138,6 +138,14 @@
     <string name="home2_kind_vod">Videos</string>
     <string name="home2_kind_drama">Short dramas</string>
     <string name="home2_kind_live">Live</string>
+    <string name="mitao_picker_sub">Current source %1$s · %2$s only, %3$d in total, tap to switch</string>
+    <string name="mitao_picker_sub_edit">Current source %1$s · %2$s only, %3$d in total · Editing: tap a row button to move it to another tab</string>
+    <string name="mitao_picker_search_hint">Search site name</string>
+    <string name="mitao_move_to">Move to %1$s</string>
+    <string name="mitao_moved">Moved to %1$s</string>
+    <string name="mitao_lp_live_title">Channels · Guide</string>
+    <string name="mitao_badge_live">LIVE</string>
+    <string name="mitao_fs_channels">Channels</string>
     <string name="home2_recommend">Featured</string>
     <string name="mitao_share_title">Share to</string>
     <string name="mitao_share_copy">Copy text</string>

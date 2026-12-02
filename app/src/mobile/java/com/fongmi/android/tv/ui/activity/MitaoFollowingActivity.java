@@ -3,6 +3,7 @@ package com.fongmi.android.tv.ui.activity;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import androidx.core.content.ContextCompat;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -93,7 +94,7 @@ public class MitaoFollowingActivity extends BaseActivity {
         for (int i = 0; i < chips.length; i++) {
             boolean selected = i == mFilter;
             chips[i].setBackgroundResource(selected ? R.drawable.shape_mitao_follow_pill : R.drawable.shape_mitao_chip_off);
-            chips[i].setTextColor(selected ? 0xFFFFFFFF : 0xCCFFFFFF);
+            chips[i].setTextColor(selected ? 0xFFFFFFFF : ContextCompat.getColor(this, R.color.mitao_text));
         }
     }
 
@@ -124,7 +125,7 @@ public class MitaoFollowingActivity extends BaseActivity {
     private void addSection(int titleRes, List<Entry> items) {
         MaterialTextView label = new MaterialTextView(this);
         label.setText(titleRes);
-        label.setTextColor(0x99FFFFFF);
+        label.setTextColor(ContextCompat.getColor(this, R.color.mitao_text2));
         label.setTextSize(12);
         label.setTypeface(label.getTypeface(), android.graphics.Typeface.BOLD);
         LinearLayoutCompat.LayoutParams labelParams = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -172,7 +173,7 @@ public class MitaoFollowingActivity extends BaseActivity {
         } else {
             row.rowBadge.setText(R.string.mitao_following_badge_done);
             row.rowBadge.setBackgroundResource(R.drawable.shape_mitao_badge_done);
-            row.rowBadge.setTextColor(0x99FFFFFF);
+            row.rowBadge.setTextColor(ContextCompat.getColor(this, R.color.mitao_text2));
         }
         row.getRoot().setOnClickListener(view -> onContinue(entry));
         return row.getRoot();

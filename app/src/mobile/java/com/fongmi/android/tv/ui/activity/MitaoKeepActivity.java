@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
@@ -93,7 +94,7 @@ public class MitaoKeepActivity extends BaseActivity {
         for (int i = 0; i < chips.length; i++) {
             boolean selected = i == mFilter;
             chips[i].setBackgroundResource(selected ? R.drawable.shape_mitao_follow_pill : R.drawable.shape_mitao_chip_off);
-            chips[i].setTextColor(selected ? 0xFFFFFFFF : 0xCCFFFFFF);
+            chips[i].setTextColor(selected ? 0xFFFFFFFF : ContextCompat.getColor(this, R.color.mitao_text));
         }
     }
 
@@ -127,7 +128,7 @@ public class MitaoKeepActivity extends BaseActivity {
     private TextView sectionLabel(int textRes) {
         MaterialTextView label = new MaterialTextView(this);
         label.setText(textRes);
-        label.setTextColor(0x99FFFFFF);
+        label.setTextColor(ContextCompat.getColor(this, R.color.mitao_text2));
         label.setTextSize(12);
         label.setTypeface(label.getTypeface(), android.graphics.Typeface.BOLD);
         androidx.appcompat.widget.LinearLayoutCompat.LayoutParams params =
@@ -154,7 +155,7 @@ public class MitaoKeepActivity extends BaseActivity {
         if (mLiveKeeps.isEmpty()) {
             MaterialTextView empty = new MaterialTextView(this);
             empty.setText(R.string.mitao_keep_live_empty);
-            empty.setTextColor(0x99FFFFFF);
+            empty.setTextColor(ContextCompat.getColor(this, R.color.mitao_text2));
             empty.setTextSize(12.5f);
             androidx.appcompat.widget.LinearLayoutCompat.LayoutParams params =
                     new androidx.appcompat.widget.LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);

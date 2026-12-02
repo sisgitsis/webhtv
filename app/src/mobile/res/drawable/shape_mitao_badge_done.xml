@@ -2,5 +2,5 @@
 <!-- MiTao following page: grey badge for "caught up". -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="5dp" />
-    <solid android:color="#26FFFFFF" />
+    <solid android:color="@color/mitao_cell_bg" />
 </shape>

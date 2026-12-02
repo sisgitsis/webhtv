@@ -136,6 +136,7 @@ import com.fongmi.android.tv.setting.PreloadSetting;
 import com.fongmi.android.tv.setting.PlayerSetting;
 import com.fongmi.android.tv.setting.FlagSwitchPlaybackPolicy;
 import com.fongmi.android.tv.ui.dialog.MitaoEpisodeDialog;
+import com.fongmi.android.tv.ui.dialog.MitaoLpEpisodeDialog;
 import com.fongmi.android.tv.ui.dialog.MitaoMoreDialog;
 import com.fongmi.android.tv.ui.dialog.MitaoShareDialog;
 import com.fongmi.android.tv.ui.dialog.PlayerKernelDialog;
@@ -633,6 +634,7 @@ private int mAudioBackgroundRandomNonce;
     private boolean shortDramaControlsDocked;
     private boolean shortDramaSession;
     private boolean mMitaoMuted;
+    private MitaoLpEpisodeDialog mLpPanel;
     /** setQualityVisible 最近一次的结论，供短剧 dock 图标复用，避免两个真值来源。 */
     private boolean mQualityVisible;
 
@@ -1970,6 +1972,9 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.control.action.danmaku.setOnClickListener(guarded(this::onDanmaku));
         mBinding.control.action.adFeedback.setOnClickListener(view -> onAdFeedback());
         mBinding.control.action.episodes.setOnClickListener(view -> onEpisodes());
+        mBinding.control.mitaoFsPlay.setOnClickListener(guarded(this::checkPlay));
+        mBinding.control.mitaoFsSpeed.setOnClickListener(guarded(this::onSpeed));
+        mBinding.control.mitaoFsEpisodes.setOnClickListener(view -> onEpisodes());
         mBinding.control.action.text.setOnLongClickListener(view -> onTextLong());
         mBinding.control.action.speed.setOnLongClickListener(view -> onSpeedLong());
         mBinding.control.action.reset.setOnLongClickListener(view -> onResetToggle());
@@ -3664,8 +3669,12 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         boolean deferFlagSwitch = FlagSwitchPlaybackPolicy.shouldDeferPlayback(PlayerSetting.isDeferFlagSwitchPlayback(), mProgrammaticFlagSwitch);
         mDeferFlagSwitchPlayback = deferFlagSwitch && !initialBinding;
         boolean episodeChanged = seamless(resolved);
-        if (!episodeChanged) setEpisodeAdapter(resolved.getEpisodes());
+        // MiTao: never let a seamless switch keep a stale episode list —
+        // if the adapter's count disagrees with the flag's real list
+        // (e.g. the first bind raced a slow detail response), rebind.
+        if (!episodeChanged || mEpisodeAdapter.getItemCount() != resolved.getEpisodes().size()) setEpisodeAdapter(resolved.getEpisodes());
         scrollEpisodeToSelected();
+        if (mLpPanel != null && mLpPanel.isShowing()) mLpPanel.refresh(resolved, currentEpisodeIndex(resolved));
         setQualityVisible(false);
         if (initialBinding && !episodeChanged) onRefresh();
         else if (deferFlagSwitch && !episodeChanged) onRefresh();
@@ -3681,6 +3690,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         Flag flag = getFlag();
         if (mFlagAdapter != null) mFlagAdapter.toggle(item);
         if (flag != null) setEpisodeAdapter(flag.getEpisodes());
+        if (mLpPanel != null && mLpPanel.isShowing() && flag != null) mLpPanel.refreshCurrent(currentEpisodeIndex(flag));
         applyAudioQueueMetadata(item);
         if (isFullscreen()) Notify.show(getString(R.string.play_ready, item.getName()));
         loadTmdbRelatedVideosForCurrentEpisode();
@@ -3931,7 +3941,10 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
             return EpisodeGridLayoutPolicy.getOriginalEnhancedFallbackSpan(items.size(), maxLen, PlayerSetting.getEpisodeColumn());
         }
         if (maxLen >= 12) return PlayerSetting.getEpisodeColumn();
-        int ideal = maxLen >= 10 ? 130 : maxLen >= 7 ? 104 : 80;
+        // MiTao: the design's episode grid is 6 columns of square cells
+        // for the usual short episode labels (第X集); longer titles keep
+        // stepping down so text stays readable.
+        int ideal = maxLen >= 10 ? 130 : maxLen >= 7 ? 104 : 56;
         int width = EpisodeGridLayoutPolicy.getAvailableWidth(
                 mBinding.episode.getWidth(),
                 ResUtil.getScreenWidth(this),
@@ -3940,7 +3953,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
                 isLand(),
                 ResUtil.isLand(this));
         int span = width / ResUtil.dp2px(ideal);
-        return Math.max(2, Math.min(getEpisodeSpanCount(), span));
+        return Math.max(2, Math.min(6, span));
     }
 
     private boolean isOriginalEnhancedEpisodeFallback() {
@@ -4400,7 +4413,12 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     }
 
     private void onPiP() {
-        if (!canShowPiP(isShortDramaSession())) return;
+        // MiTao: the ··· menu is the only PiP entry in fullscreen and in
+        // short-drama sessions, so it must not reuse canShowPiP() — that
+        // predicate decides the portrait PiP button's visibility and
+        // requires !isFullscreen() && !shortDrama, which silently killed
+        // every menu tap in exactly those states.
+        if (isLock() || player().isEmpty() || !player().haveTrack(C.TRACK_TYPE_VIDEO) || PiP.noPiP()) return;
         hideControl();
         mPiP.enter(this, player().getVideoWidth(), player().getVideoHeight(), getScale(), true);
     }
@@ -5810,9 +5828,34 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
                 episodes, current, this::onItemClick);
     }
 
+    private int currentEpisodeIndex(Flag flag) {
+        if (flag == null || flag.getEpisodes() == null) return -1;
+        List<Episode> episodes = flag.getEpisodes();
+        for (int i = 0; i < episodes.size(); i++) if (episodes.get(i).isSelected()) return i;
+        return -1;
+    }
+
     private void onEpisodes() {
         if (mFlagAdapter == null || mFlagAdapter.isEmpty() || mHistory == null) return;
         Flag flag = getFlag();
+        // MiTao design §12: in fullscreen the episode picker is the
+        // right-edge side panel, not the upstream bottom dialog.
+        if (isFullscreen() && !isShortDramaSession()) {
+            syncSelectedEpisode(flag);
+            if (mLpPanel == null) mLpPanel = new MitaoLpEpisodeDialog(this, new MitaoLpEpisodeDialog.Listener() {
+                @Override
+                public void onFlag(Flag item) {
+                    onItemClick(item);
+                }
+
+                @Override
+                public void onEpisode(Episode episode) {
+                    onItemClick(episode);
+                }
+            });
+            mLpPanel.show(mFlagAdapter.getItems(), flag, currentEpisodeIndex(flag));
+            return;
+        }
         syncSelectedEpisode(flag);
         EpisodeListDialog.create().flags(mFlagAdapter.getItems()).reverse(mHistory.isRevSort())
                 .tmdbCard(shouldUseTmdbEpisodeCards(flag.getEpisodes()))
@@ -6206,6 +6249,33 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.control.bottom.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.back.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.top.setVisibility(isLock() ? View.GONE : View.VISIBLE);
+        // MiTao design §12: the fullscreen (non-drama) chrome is only
+        // back + title + ··· on top and one bottom row — play/pause,
+        // seek, time, speed, episodes, fullscreen. Everything else the
+        // upstream control set shows in fullscreen (cast, night mode,
+        // keep, info, setting, battery, the whole text action strip,
+        // the right lock/rotate column, the center cluster) is hidden.
+        // The locked state is untouched: its right column with the
+        // lock button is the only way back out.
+        boolean mitaoFs = isFullscreen() && !shortDrama && !isLock();
+        if (mitaoFs) {
+            mBinding.control.cast.setVisibility(View.GONE);
+            mBinding.control.nightMode.setVisibility(View.GONE);
+            mBinding.control.keep.setVisibility(View.GONE);
+            mBinding.control.info.setVisibility(View.GONE);
+            mBinding.control.setting.setVisibility(View.GONE);
+            mBinding.control.osdDiagnostics.setVisibility(View.GONE);
+            mBinding.control.batteryInfo.setVisibility(View.GONE);
+            mBinding.control.size.setVisibility(View.GONE);
+            mBinding.control.action.getRoot().setVisibility(View.GONE);
+            mBinding.control.center.setVisibility(View.GONE);
+            mBinding.control.right.getRoot().setVisibility(View.GONE);
+            mBinding.control.mitaoFsSpeed.setText(mBinding.control.action.speed.getText());
+        }
+        mBinding.control.mitaoFsPlay.setVisibility(mitaoFs ? View.VISIBLE : View.GONE);
+        mBinding.control.mitaoFsTime.setVisibility(mitaoFs ? View.VISIBLE : View.GONE);
+        mBinding.control.mitaoFsSpeed.setVisibility(mitaoFs ? View.VISIBLE : View.GONE);
+        mBinding.control.mitaoFsEpisodes.setVisibility(mitaoFs ? View.VISIBLE : View.GONE);
         syncShortDramaControlLayout(shortDrama);
         mBinding.control.getRoot().setVisibility(View.VISIBLE);
         updateDiscMenuTools();
@@ -8528,6 +8598,7 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
     private void updatePlayControl(boolean isPlaying, boolean audioMode) {
         if (!audioMode) mPiP.update(this, isPlaying);
         mBinding.control.play.setImageResource(isPlaying ? androidx.media3.ui.R.drawable.exo_icon_pause : androidx.media3.ui.R.drawable.exo_icon_play);
+        mBinding.control.mitaoFsPlay.setImageResource(isPlaying ? androidx.media3.ui.R.drawable.exo_icon_pause : androidx.media3.ui.R.drawable.exo_icon_play);
         checkAudioPlayImg(isPlaying);
     }
 
@@ -8623,6 +8694,10 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         android.util.Log.d("VideoActivity", "onTimeChanged: isOwner=" + isOwner() + " mHistory=" + (mHistory != null));
         // 控制栏可见时每秒刷新一次电量与时间（与沉浸融合模式刷新内联时间的节奏一致）。
         if (isVisible(mBinding.control.getRoot())) updateBatteryInfo();
+        if (isVisible(mBinding.control.mitaoFsTime)) {
+            long duration = player().getDuration();
+            if (duration > 0) mBinding.control.mitaoFsTime.setText(Util.timeMs(player().getPosition()) + " / " + Util.timeMs(duration));
+        }
         if (!isOwner() || mHistory == null) return;
         long position, duration;
         mHistory.setCreateTime(time);
@@ -8953,7 +9028,10 @@ private void checkOrientation() {
         boolean hasTitle = !TextUtils.isEmpty(mBinding.control.title.getText());
         mBinding.control.title.setVisibility(hasTitle ? View.VISIBLE : View.INVISIBLE);
         mBinding.control.size.setText(text);
-        mBinding.control.size.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+        // MiTao design: no resolution readout under the fullscreen
+        // title (the design top bar is back + title + ··· only).
+        boolean hideFs = isFullscreen() && !isShortDramaSession();
+        mBinding.control.size.setVisibility(text.isEmpty() || hideFs ? View.GONE : View.VISIBLE);
     }
 
     private MediaMetadata buildMetadata() {
@@ -9027,8 +9105,12 @@ private void checkOrientation() {
     private void setSearch(Result result) {
         List<Vod> items = result.getList();
         items.removeIf(this::mismatch);
-        boolean showQuick = !shouldUseTmdbDetailLayout() && !isQuickSearchVisible();
-        mBinding.quick.setVisibility(showQuick ? View.VISIBLE : View.GONE);
+        // MiTao: the design's portrait page ends at the same-category
+        // row — there is no same-title cross-source strip under the
+        // episodes. Quick results still feed the quick-search dialog
+        // (换源), they just never render into the page body.
+        boolean showQuick = false;
+        mBinding.quick.setVisibility(View.GONE);
         mQuickAdapter.addAll(items);
         if (isQuickSearchVisible()) mQuickSearchDialog.addAll(items);
         if (showQuick && revealManualSearch && !items.isEmpty()) {

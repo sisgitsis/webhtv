@@ -138,6 +138,14 @@
     <string name="home2_kind_vod">影视</string>
     <string name="home2_kind_drama">短剧</string>
     <string name="home2_kind_live">直播</string>
+    <string name="mitao_picker_sub">当前订阅源 %1$s · 仅显示%2$s类接口，共 %3$d 个，点击即可切换</string>
+    <string name="mitao_picker_sub_edit">当前订阅源 %1$s · 仅显示%2$s类接口，共 %3$d 个 · 编辑中，点右侧按钮移到其他页</string>
+    <string name="mitao_picker_search_hint">搜索接口名称</string>
+    <string name="mitao_move_to">移到%1$s</string>
+    <string name="mitao_moved">已移到%1$s</string>
+    <string name="mitao_lp_live_title">频道 · 节目单</string>
+    <string name="mitao_badge_live">直播中</string>
+    <string name="mitao_fs_channels">频道</string>
     <string name="home2_recommend">热门推荐</string>
     <string name="mitao_share_title">分享到</string>
     <string name="mitao_share_copy">复制文案</string>

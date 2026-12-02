@@ -47,7 +47,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">2dp</item>
-        <item name="android:textColor">#99FFFFFF</item>
+        <item name="android:textColor">@color/mitao_text2</item>
         <item name="android:textSize">11sp</item>
     </style>
 
@@ -123,6 +123,12 @@
         <item name="cornerSize">50%</item>
     </style>
 
+    <!-- MiTao landscape side panel: slides in from the right edge. -->
+    <style name="MitaoLpAnimation">
+        <item name="android:windowEnterAnimation">@anim/mitao_lp_enter</item>
+        <item name="android:windowExitAnimation">@anim/mitao_lp_exit</item>
+    </style>
+
     <!-- MiTao episode panel: small poster with 8dp corners. -->
     <style name="ShapeAppearance.WebHTV.MitaoPoster8" parent="">
         <item name="cornerFamily">rounded</item>
@@ -149,14 +155,14 @@
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:textColor">#FFFFFFFF</item>
+        <item name="android:textColor">@color/mitao_text</item>
         <item name="android:textSize">15sp</item>
     </style>
 
     <style name="MitaoMyRowValue">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">#99FFFFFF</item>
+        <item name="android:textColor">@color/mitao_text2</item>
         <item name="android:textSize">13sp</item>
     </style>
 
@@ -165,7 +171,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginStart">8dp</item>
         <item name="android:text">›</item>
-        <item name="android:textColor">#66FFFFFF</item>
+        <item name="android:textColor">@color/mitao_text3</item>
         <item name="android:textSize">18sp</item>
     </style>
 
@@ -173,7 +179,7 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">1dp</item>
         <item name="android:layout_marginStart">16dp</item>
-        <item name="android:background">#14FFFFFF</item>
+        <item name="android:background">@color/mitao_divider</item>
     </style>
 
     <style name="MitaoMyGroupTitle">
@@ -182,7 +188,7 @@
         <item name="android:layout_marginTop">22dp</item>
         <item name="android:layout_marginStart">4dp</item>
         <item name="android:layout_marginBottom">8dp</item>
-        <item name="android:textColor">#99FFFFFF</item>
+        <item name="android:textColor">@color/mitao_text2</item>
         <item name="android:textSize">13sp</item>
     </style>
 

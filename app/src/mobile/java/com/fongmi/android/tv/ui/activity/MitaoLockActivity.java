@@ -1,6 +1,7 @@
 package com.fongmi.android.tv.ui.activity;
 
 import android.os.Bundle;
+import androidx.core.content.ContextCompat;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -100,7 +101,7 @@ public class MitaoLockActivity extends AppCompatActivity implements Biometric.Ca
                 button.setGravity(Gravity.CENTER);
                 button.setText(key);
                 button.setTextSize(22);
-                button.setTextColor(0xFFFFFFFF);
+                button.setTextColor(ContextCompat.getColor(this, R.color.mitao_text));
                 if (!key.isEmpty()) {
                     button.setBackgroundResource(R.drawable.shape_mitao_chip_off);
                     button.setOnClickListener(view -> onKey(key));

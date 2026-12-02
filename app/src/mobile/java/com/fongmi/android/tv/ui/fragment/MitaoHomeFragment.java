@@ -1,16 +1,18 @@
 package com.fongmi.android.tv.ui.fragment;
 
+import android.animation.ValueAnimator;
 import android.graphics.Color;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.LinearInterpolator;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -27,13 +29,11 @@ import com.fongmi.android.tv.bean.Result;
 import com.fongmi.android.tv.bean.Site;
 import com.fongmi.android.tv.bean.Vod;
 import com.fongmi.android.tv.content.ActionCardHelper;
-import com.fongmi.android.tv.databinding.DialogMitaoSitePickerBinding;
 import com.fongmi.android.tv.databinding.FragmentMitaoHomeBinding;
 import com.fongmi.android.tv.databinding.Home2HeroBinding;
 import com.fongmi.android.tv.databinding.Home2HeroPageBinding;
 import com.fongmi.android.tv.databinding.Home2ItemVodBinding;
 import com.fongmi.android.tv.databinding.Home2RowBinding;
-import com.fongmi.android.tv.databinding.ItemMitaoSiteBinding;
 import com.fongmi.android.tv.event.RefreshEvent;
 import com.fongmi.android.tv.event.StateEvent;
 import com.fongmi.android.tv.mitao.SiteClassifier;
@@ -44,8 +44,9 @@ import com.fongmi.android.tv.ui.activity.VideoActivity;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.utils.ImgUtil;
 import com.fongmi.android.tv.utils.ResUtil;
+import com.bumptech.glide.Glide;
 import com.github.catvod.utils.Prefers;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.fongmi.android.tv.ui.dialog.MitaoSitePicker;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -90,13 +91,12 @@ public class MitaoHomeFragment extends BaseFragment {
     private String mLoadedKey = "";
     private int mRowGen;
     private int mHeroGen;
+    private ValueAnimator mHeroFill;
     private boolean mConfigSeen;
     private boolean mStale;
     private ViewPager mHeroPager;
 
-    private List<Site> mPickerSites = new ArrayList<>();
-    private boolean mEditMode;
-    private BottomSheetDialog mPickerSheet;
+
 
     // Progressive row loading: a category row is only inserted into mRows
     // once its items have actually arrived (and are non-empty).
@@ -407,91 +407,18 @@ public class MitaoHomeFragment extends BaseFragment {
     // ------------------------------------------------------------ site picker
 
     private void showSitePicker() {
-        mPickerSites = new ArrayList<>(SiteClassifier.filter(VodConfig.get().getSites(), SiteClassifier.Kind.VOD));
-        if (mPickerSites.isEmpty()) return;
-        mEditMode = false;
-        DialogMitaoSitePickerBinding binding = DialogMitaoSitePickerBinding.inflate(LayoutInflater.from(requireContext()));
-        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
-        dialog.setContentView(binding.getRoot());
-        mPickerSheet = dialog;
-        SitePickerAdapter adapter = new SitePickerAdapter();
-        binding.list.setLayoutManager(new LinearLayoutManager(requireContext()));
-        binding.list.setAdapter(adapter);
-        // Cap the sheet height: rows are ~52dp each, never taller than 420dp.
-        ViewGroup.LayoutParams listParams = binding.list.getLayoutParams();
-        listParams.height = Math.min(mPickerSites.size() * (int) ResUtil.dp2px(52), (int) ResUtil.dp2px(420));
-        binding.list.setLayoutParams(listParams);
-        binding.close.setOnClickListener(view -> dialog.dismiss());
-        binding.editToggle.setText(R.string.home2_edit);
-        binding.editToggle.setOnClickListener(view -> {
-            mEditMode = !mEditMode;
-            binding.editToggle.setText(mEditMode ? R.string.home2_done : R.string.home2_edit);
-        });
-        dialog.setOnDismissListener(dismissed -> {
-            if (mPickerSheet == dialog) mPickerSheet = null;
-        });
-        dialog.show();
-    }
-
-    private class SitePickerAdapter extends RecyclerView.Adapter<SitePickerAdapter.Holder> {
-
-        @NonNull
-        @Override
-        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new Holder(ItemMitaoSiteBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
-        }
-
-        @Override
-        public void onBindViewHolder(@NonNull Holder holder, int position) {
-            Site site = mPickerSites.get(position);
-            boolean current = mSite != null && site.getKey().equals(mSite.getKey());
-            holder.binding.name.setText(site.getDisplayName());
-            holder.binding.name.setTypeface(null, current ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-            holder.binding.dot.setVisibility(current ? View.VISIBLE : View.INVISIBLE);
-            holder.binding.chip.setText(kindLabel(SiteClassifier.classify(site)));
-            holder.binding.getRoot().setOnClickListener(view -> {
-                if (mEditMode) showKindChooser(site, this);
-                else {
-                    pickSite(site);
-                    if (mPickerSheet != null) mPickerSheet.dismiss();
-                }
-            });
-        }
-
-        @Override
-        public int getItemCount() {
-            return mPickerSites.size();
-        }
-
-        private class Holder extends RecyclerView.ViewHolder {
-
-            final ItemMitaoSiteBinding binding;
-
-            Holder(ItemMitaoSiteBinding binding) {
-                super(binding.getRoot());
-                this.binding = binding;
-            }
-        }
-    }
-
-    private void showKindChooser(Site site, SitePickerAdapter adapter) {
-        CharSequence[] labels = {
-                getString(R.string.home2_kind_vod),
-                getString(R.string.home2_kind_drama),
-                getString(R.string.home2_kind_live)};
-        new AlertDialog.Builder(requireContext())
-                .setTitle(site.getDisplayName())
-                .setItems(labels, (dialog, which) -> {
-                    SiteClassifier.Kind kind = SiteClassifier.Kind.values()[which];
-                    SiteClassifier.setKind(site, kind);
-                    mPickerSites.clear();
-                    mPickerSites.addAll(SiteClassifier.filter(VodConfig.get().getSites(), SiteClassifier.Kind.VOD));
-                    adapter.notifyDataSetChanged();
-                    if (kind != SiteClassifier.Kind.VOD && mSite != null && site.getKey().equals(mSite.getKey()) && !mPickerSites.isEmpty()) {
-                        pickSite(mPickerSites.get(0));
+        MitaoSitePicker.show(requireActivity(), SiteClassifier.Kind.VOD,
+                mSite == null ? "" : mSite.getKey(), new MitaoSitePicker.Listener() {
+                    @Override
+                    public void onPick(Site site) {
+                        pickSite(site);
                     }
-                })
-                .show();
+
+                    @Override
+                    public void onMovedOut(Site moved, boolean wasCurrent, Site firstRemaining) {
+                        if (wasCurrent && firstRemaining != null) pickSite(firstRemaining);
+                    }
+                });
     }
 
     private void pickSite(Site site) {
@@ -499,17 +426,6 @@ public class MitaoHomeFragment extends BaseFragment {
         // pointing the global home at a drama site in between.
         Prefers.put(KEY_VOD_HOME, site.getKey());
         VodConfig.get().setHome(site);
-    }
-
-    private String kindLabel(SiteClassifier.Kind kind) {
-        switch (kind) {
-            case DRAMA:
-                return getString(R.string.home2_kind_drama);
-            case LIVE:
-                return getString(R.string.home2_kind_live);
-            default:
-                return getString(R.string.home2_kind_vod);
-        }
     }
 
     // -------------------------------------------------------------- visibility
@@ -543,6 +459,10 @@ public class MitaoHomeFragment extends BaseFragment {
 
     private void stopHero() {
         mHeroGen++;
+        if (mHeroFill != null) {
+            mHeroFill.cancel();
+            mHeroFill = null;
+        }
     }
 
     private void heroTick(int gen) {
@@ -574,7 +494,14 @@ public class MitaoHomeFragment extends BaseFragment {
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-            if (viewType == TYPE_HERO) return new HeroHolder(Home2HeroBinding.inflate(inflater, parent, false));
+            if (viewType == TYPE_HERO) {
+                Home2HeroBinding heroBinding = Home2HeroBinding.inflate(inflater, parent, false);
+                // Design hero: 496 tall on a 390-wide frame (~1.27 x width),
+                // not the old fixed 240dp strip.
+                ViewGroup.LayoutParams lp = heroBinding.getRoot().getLayoutParams();
+                if (lp != null && parent.getWidth() > 0) lp.height = (int) (parent.getWidth() * 496f / 390f);
+                return new HeroHolder(heroBinding);
+            }
             return new RowHolder(Home2RowBinding.inflate(inflater, parent, false));
         }
 
@@ -605,15 +532,49 @@ public class MitaoHomeFragment extends BaseFragment {
         }
 
         private void buildIndicator(Home2HeroBinding binding, int selected) {
+            // Design: full-width segmented progress bars — every segment
+            // shares the row equally, finished ones are full, the current
+            // one fills linearly over the 5s interval, upcoming are dim.
+            if (mHeroFill != null) {
+                mHeroFill.cancel();
+                mHeroFill = null;
+            }
             LinearLayout indicator = binding.indicator;
             indicator.removeAllViews();
+            View currentFill = null;
             for (int i = 0; i < mHero.size(); i++) {
-                View segment = new View(indicator.getContext());
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams((int) ResUtil.dp2px(16), (int) ResUtil.dp2px(2));
+                FrameLayout segment = new FrameLayout(indicator.getContext());
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, (int) ResUtil.dp2px(14), 1f);
                 if (i > 0) params.setMarginStart((int) ResUtil.dp2px(4));
                 segment.setLayoutParams(params);
-                segment.setBackgroundColor(i == selected ? Color.WHITE : 0x59FFFFFF);
+                View track = new View(segment.getContext());
+                track.setBackgroundColor(0x3DFFFFFF);
+                FrameLayout.LayoutParams trackParams = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, (int) ResUtil.dp2px(2));
+                trackParams.gravity = android.view.Gravity.CENTER_VERTICAL;
+                track.setLayoutParams(trackParams);
+                segment.addView(track);
+                View fill = new View(segment.getContext());
+                fill.setBackgroundColor(Color.WHITE);
+                FrameLayout.LayoutParams fillParams = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, (int) ResUtil.dp2px(2));
+                fillParams.gravity = android.view.Gravity.CENTER_VERTICAL;
+                fill.setLayoutParams(fillParams);
+                fill.setPivotX(0f);
+                fill.setScaleX(i < selected ? 1f : 0f);
+                segment.addView(fill);
+                final int index = i;
+                segment.setOnClickListener(view -> {
+                    if (mHeroPager != null) mHeroPager.setCurrentItem(index, true);
+                });
                 indicator.addView(segment);
+                if (i == selected) currentFill = fill;
+            }
+            if (currentFill != null && mHero.size() > 1) {
+                final View target = currentFill;
+                mHeroFill = ValueAnimator.ofFloat(0f, 1f);
+                mHeroFill.setDuration(HERO_INTERVAL);
+                mHeroFill.setInterpolator(new LinearInterpolator());
+                mHeroFill.addUpdateListener(animation -> target.setScaleX((float) animation.getAnimatedValue()));
+                mHeroFill.start();
             }
         }
 
@@ -664,17 +625,43 @@ public class MitaoHomeFragment extends BaseFragment {
         public Object instantiateItem(@NonNull ViewGroup container, int position) {
             Home2HeroPageBinding binding = Home2HeroPageBinding.inflate(LayoutInflater.from(container.getContext()), container, false);
             Vod item = mHero.get(position);
-            ImgUtil.load(item.getName(), item.getPic(), binding.image);
+            // Plain Glide (no bitmap-level center crop): HeroImageView's
+            // matrix applies the design's top-weighted crop itself.
+            Glide.with(binding.image).load(ImgUtil.getUrl(item.getPic())).into(binding.image);
             binding.title.setText(item.getName());
+            String type = item.getTypeName();
+            binding.eyebrow.setText(TextUtils.isEmpty(type) ? "今日推荐" : type + " · 今日推荐");
+            String remarks = item.getRemarks();
+            binding.pill.setText(remarks);
+            binding.pill.setVisibility(TextUtils.isEmpty(remarks) ? View.GONE : View.VISIBLE);
+            String meta = joinMeta(item.getYear(), item.getArea());
+            binding.meta.setText(meta);
+            binding.meta.setVisibility(meta.isEmpty() ? View.GONE : View.VISIBLE);
+            binding.play.setOnClickListener(view -> onVodClick(item));
             binding.getRoot().setOnClickListener(view -> onVodClick(item));
+            // Ken Burns: slow zoom for the visible page's lifetime.
+            binding.image.setScaleX(1f);
+            binding.image.setScaleY(1f);
+            binding.image.animate().scaleX(1.09f).scaleY(1.09f).setDuration(6500).start();
             container.addView(binding.getRoot());
             return binding.getRoot();
         }
 
         @Override
         public void destroyItem(@NonNull ViewGroup container, int position, @NonNull Object object) {
-            container.removeView((View) object);
+            View root = (View) object;
+            View image = root.findViewById(R.id.image);
+            if (image != null) image.animate().cancel();
+            container.removeView(root);
         }
+    }
+
+    private static String joinMeta(String first, String second) {
+        boolean a = !TextUtils.isEmpty(first), b = !TextUtils.isEmpty(second);
+        if (a && b) return first + " · " + second;
+        if (a) return first;
+        if (b) return second;
+        return "";
     }
 
     private class VodRowAdapter extends RecyclerView.Adapter<VodRowAdapter.Holder> {

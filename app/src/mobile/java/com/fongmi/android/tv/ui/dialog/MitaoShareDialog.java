@@ -67,7 +67,7 @@ public class MitaoShareDialog {
             dialog.dismiss();
         });
         binding.cancel.setOnClickListener(view -> dialog.dismiss());
-        dialog.show();
+        MitaoDialogs.show(dialog, activity);
     }
 
     private static View targetView(Context context, Target target, String text, BottomSheetDialog dialog) {

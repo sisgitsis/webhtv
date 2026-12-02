@@ -4,7 +4,7 @@
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="2dp" />
-            <solid android:color="#26FFFFFF" />
+            <solid android:color="@color/mitao_divider" />
         </shape>
     </item>
     <item android:id="@android:id/progress">

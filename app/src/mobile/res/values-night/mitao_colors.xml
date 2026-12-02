@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MiTao semantic palette (dark). Light values live in values/mitao_colors.xml. -->
+<resources>
+    <color name="mitao_bg">#121118</color>
+    <color name="mitao_card">#1C1B24</color>
+    <color name="mitao_sheet">#1C1B24</color>
+    <color name="mitao_chip_off">#2A2933</color>
+    <color name="mitao_input_bg">#2A2933</color>
+    <color name="mitao_tile">#26242F</color>
+    <color name="mitao_text">#E6FFFFFF</color>
+    <color name="mitao_text2">#99FFFFFF</color>
+    <color name="mitao_text3">#66FFFFFF</color>
+    <color name="mitao_icon">#FFFFFF</color>
+    <color name="mitao_nav_bg">#8A1C1C22</color>
+    <color name="mitao_divider">#14FFFFFF</color>
+    <color name="mitao_cell_bg">#14FFFFFF</color>
+    <color name="mitao_ep_bg">#F70F0F15</color>
+</resources>

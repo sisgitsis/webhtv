@@ -8,6 +8,7 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -52,7 +53,8 @@ public class MitaoEpisodeDialog {
 
     public static void show(FragmentActivity activity, String title, String pic, String typeName, List<Episode> episodes, int current, Callback callback) {
         if (activity == null || activity.isFinishing() || episodes == null || episodes.isEmpty()) return;
-        new MitaoEpisodeDialog(activity, title, pic, typeName, episodes, current, callback).mDialog.show();
+        MitaoEpisodeDialog panel = new MitaoEpisodeDialog(activity, title, pic, typeName, episodes, current, callback);
+        MitaoDialogs.show(panel.mDialog, activity);
     }
 
     private MitaoEpisodeDialog(FragmentActivity activity, String title, String pic, String typeName, List<Episode> episodes, int current, Callback callback) {
@@ -96,10 +98,10 @@ public class MitaoEpisodeDialog {
     private void selectTab(boolean intro) {
         mBinding.epIntro.setVisibility(intro ? View.VISIBLE : View.GONE);
         mBinding.epContent.setVisibility(intro ? View.GONE : View.VISIBLE);
-        mBinding.tabIntroText.setTextColor(intro ? 0xFFFFFFFF : 0x80FFFFFF);
+        mBinding.tabIntroText.setTextColor(ContextCompat.getColor(mBinding.getRoot().getContext(), intro ? R.color.mitao_text : R.color.mitao_text2));
         mBinding.tabIntroText.setTypeface(null, intro ? Typeface.BOLD : Typeface.NORMAL);
         mBinding.tabIntroLine.setVisibility(intro ? View.VISIBLE : View.INVISIBLE);
-        mBinding.tabListText.setTextColor(intro ? 0x80FFFFFF : 0xFFFFFFFF);
+        mBinding.tabListText.setTextColor(ContextCompat.getColor(mBinding.getRoot().getContext(), intro ? R.color.mitao_text2 : R.color.mitao_text));
         mBinding.tabListText.setTypeface(null, intro ? Typeface.NORMAL : Typeface.BOLD);
         mBinding.tabListLine.setVisibility(intro ? View.INVISIBLE : View.VISIBLE);
     }
@@ -126,7 +128,7 @@ public class MitaoEpisodeDialog {
         for (int i = 0; i < mBinding.epSegs.getChildCount(); i++) {
             TextView seg = (TextView) mBinding.epSegs.getChildAt(i);
             boolean active = (int) seg.getTag() == mSegStart;
-            seg.setTextColor(active ? 0xFFFFFFFF : 0x80FFFFFF);
+            seg.setTextColor(ContextCompat.getColor(mBinding.getRoot().getContext(), active ? R.color.mitao_text : R.color.mitao_text2));
             seg.setTypeface(null, active ? Typeface.BOLD : Typeface.NORMAL);
         }
     }
@@ -154,7 +156,7 @@ public class MitaoEpisodeDialog {
             Episode episode = mEpisodes.get(index);
             boolean current = index == mCurrent;
             holder.binding.cellText.setText(String.valueOf(index + 1));
-            holder.binding.cellText.setTextColor(current ? 0xFFFF707A : 0xFFFFFFFF);
+            holder.binding.cellText.setTextColor(current ? 0xFFFF707A : ContextCompat.getColor(holder.binding.getRoot().getContext(), R.color.mitao_text));
             holder.binding.cellBox.setBackgroundResource(current ? R.drawable.shape_mitao_cell_current : R.drawable.shape_mitao_cell);
             holder.binding.cellPlay.setVisibility(current ? View.VISIBLE : View.GONE);
             holder.itemView.setOnClickListener(view -> {

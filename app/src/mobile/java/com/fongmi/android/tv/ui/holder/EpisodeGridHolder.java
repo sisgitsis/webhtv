@@ -221,6 +221,13 @@ public class EpisodeGridHolder extends BaseEpisodeHolder {
         return width > 0 && width >= sideFileSizeMinWidth;
     }
 
+    private int squareCellHeight() {
+        if (!(recycler instanceof RecyclerView view)) return 0;
+        RecyclerView.LayoutManager manager = view.getLayoutManager();
+        if (!(manager instanceof GridLayoutManager gridManager) || gridManager.getSpanCount() < 2) return 0;
+        return estimateItemWidth();
+    }
+
     private int estimateItemWidth() {
         if (!(recycler instanceof RecyclerView view)) return 0;
         int available = view.getWidth() - view.getPaddingLeft() - view.getPaddingRight();
@@ -268,7 +275,12 @@ public class EpisodeGridHolder extends BaseEpisodeHolder {
         boolean multiLine = nativeGridExpanded || stacked;
         this.nativeMultiLine = multiLine;
         ViewGroup.LayoutParams params = binding.text.getLayoutParams();
-        int height = multiLine ? ViewGroup.LayoutParams.WRAP_CONTENT : ResUtil.dp2px(40);
+        // MiTao: design episode cells are square — in single-line grid
+        // mode the height follows the span-aware estimated cell width,
+        // falling back to 40dp when the width is not known yet (the
+        // post-bind recheck in bindText corrects it once laid out).
+        int square = multiLine ? 0 : squareCellHeight();
+        int height = multiLine ? ViewGroup.LayoutParams.WRAP_CONTENT : square > 0 ? square : ResUtil.dp2px(40);
         if (params.height != height) {
             params.height = height;
             binding.text.setLayoutParams(params);

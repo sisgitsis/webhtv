@@ -3,7 +3,7 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M4.5 5.2 19.5 19" android:strokeColor="#FFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-    <path android:pathData="M10.6 6.1A9.4 9.4 0 0 1 12 6c4.5 0 7.6 3.4 8.9 6a13.6 13.6 0 0 1-2.5 3.3M6.1 8A13.4 13.4 0 0 0 3.1 12c1.3 2.6 4.4 6 8.9 6 1.2 0 2.3-.2 3.3-.6" android:strokeColor="#FFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-    <path android:pathData="M9.9 9.9a2.9 2.9 0 0 0 4 4" android:strokeColor="#FFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M4.5 5.2 19.5 19" android:strokeColor="@color/mitao_icon" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M10.6 6.1A9.4 9.4 0 0 1 12 6c4.5 0 7.6 3.4 8.9 6a13.6 13.6 0 0 1-2.5 3.3M6.1 8A13.4 13.4 0 0 0 3.1 12c1.3 2.6 4.4 6 8.9 6 1.2 0 2.3-.2 3.3-.6" android:strokeColor="@color/mitao_icon" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M9.9 9.9a2.9 2.9 0 0 0 4 4" android:strokeColor="@color/mitao_icon" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round"/>
 </vector>

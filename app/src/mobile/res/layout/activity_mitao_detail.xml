@@ -6,7 +6,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#121118"
+    android:background="@color/mitao_bg"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
@@ -38,7 +38,7 @@
                     android:id="@+id/heroImage"
                     android:layout_width="0dp"
                     android:layout_height="0dp"
-                    android:background="#26242F"
+                    android:background="@color/mitao_tile"
                     android:scaleType="centerCrop"
                     app:layout_constraintDimensionRatio="16:9"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -54,7 +54,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="14dp"
                 android:layout_marginEnd="16dp"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/mitao_text"
                 android:textSize="21sp"
                 android:textStyle="bold" />
 
@@ -65,7 +65,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="6dp"
                 android:layout_marginEnd="16dp"
-                android:textColor="#99FFFFFF"
+                android:textColor="@color/mitao_text2"
                 android:textSize="12.5sp" />
 
             <com.google.android.material.textview.MaterialTextView
@@ -76,7 +76,7 @@
                 android:layout_marginTop="10dp"
                 android:layout_marginEnd="16dp"
                 android:lineSpacingMultiplier="1.75"
-                android:textColor="#E6FFFFFF"
+                android:textColor="@color/mitao_text"
                 android:textSize="13.5sp" />
 
             <com.google.android.material.textview.MaterialTextView
@@ -87,7 +87,7 @@
                 android:layout_marginTop="20dp"
                 android:layout_marginEnd="16dp"
                 android:text="@string/mitao_cast_section"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/mitao_text"
                 android:textSize="15.5sp"
                 android:textStyle="bold" />
 
@@ -115,7 +115,7 @@
                 android:layout_marginTop="20dp"
                 android:layout_marginEnd="16dp"
                 android:text="@string/mitao_stills_section"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/mitao_text"
                 android:textSize="15.5sp"
                 android:textStyle="bold" />
 
@@ -140,7 +140,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#1AFFFFFF" />
+        android:background="@color/mitao_divider" />
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
@@ -201,7 +201,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:text="@string/keep"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/mitao_text"
                 android:textSize="14sp"
                 android:textStyle="bold" />
         </androidx.appcompat.widget.LinearLayoutCompat>
@@ -230,7 +230,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:text="@string/mitao_detail_follow"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/mitao_text"
                 android:textSize="14sp"
                 android:textStyle="bold" />
         </androidx.appcompat.widget.LinearLayoutCompat>

@@ -5,7 +5,7 @@
 <androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#121118"
+    android:background="@color/mitao_bg"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
@@ -45,7 +45,7 @@
             android:paddingEnd="14dp"
             android:paddingBottom="7dp"
             android:text="@string/mitao_lib_vod"
-            android:textColor="#CCFFFFFF"
+            android:textColor="@color/mitao_text"
             android:textSize="13sp" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -59,7 +59,7 @@
             android:paddingEnd="14dp"
             android:paddingBottom="7dp"
             android:text="@string/mitao_lib_drama"
-            android:textColor="#CCFFFFFF"
+            android:textColor="@color/mitao_text"
             android:textSize="13sp" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -73,7 +73,7 @@
             android:paddingEnd="14dp"
             android:paddingBottom="7dp"
             android:text="@string/mitao_lib_live"
-            android:textColor="#CCFFFFFF"
+            android:textColor="@color/mitao_text"
             android:textSize="13sp" />
     </androidx.appcompat.widget.LinearLayoutCompat>
 

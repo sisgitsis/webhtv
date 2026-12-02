@@ -18,6 +18,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.LinearLayoutCompat;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 
@@ -143,7 +144,7 @@ public class MitaoAddDialog extends DialogFragment {
 
     private void paintChip(TextView chip, boolean selected) {
         chip.setBackgroundResource(selected ? R.drawable.shape_mitao_follow_pill : R.drawable.shape_mitao_chip_off);
-        chip.setTextColor(selected ? 0xFFFFFFFF : 0xB3FFFFFF);
+        chip.setTextColor(selected ? 0xFFFFFFFF : ContextCompat.getColor(requireContext(), R.color.mitao_text));
     }
 
     private void onConfirm() {
@@ -208,13 +209,13 @@ public class MitaoAddDialog extends DialogFragment {
 
         TextView nameView = new TextView(requireContext());
         nameView.setText(name);
-        nameView.setTextColor(0xFFFFFFFF);
+        nameView.setTextColor(ContextCompat.getColor(requireContext(), R.color.mitao_text));
         nameView.setTextSize(14);
         texts.addView(nameView);
 
         TextView urlView = new TextView(requireContext());
         urlView.setText(url);
-        urlView.setTextColor(0x80FFFFFF);
+        urlView.setTextColor(ContextCompat.getColor(requireContext(), R.color.mitao_text2));
         urlView.setTextSize(11);
         urlView.setSingleLine(true);
         urlView.setEllipsize(TextUtils.TruncateAt.END);

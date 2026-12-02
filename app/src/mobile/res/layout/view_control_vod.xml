@@ -348,11 +348,67 @@
             android:paddingStart="16dp"
             android:paddingEnd="4dp">
 
+            <!-- MiTao design fullscreen row: play/pause, seek, time,
+                 speed, episodes — shown only in fullscreen (non-drama);
+                 see VideoActivity.showControl(). -->
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/mitaoFsPlay"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:scaleType="center"
+                android:src="@drawable/exo_icon_play"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
             <com.fongmi.android.tv.ui.custom.CustomSeekView
                 android:id="@+id/seek"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/mitaoFsTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:textColor="@color/white"
+                android:textSize="12.5sp"
+                android:visibility="gone"
+                tools:text="12:34 / 45:10"
+                tools:visibility="visible" />
+
+            <TextView
+                android:id="@+id/mitaoFsSpeed"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:textColor="@color/white"
+                android:textSize="13.5sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="1.0x"
+                tools:visibility="visible" />
+
+            <TextView
+                android:id="@+id/mitaoFsEpisodes"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="@string/detail_episode"
+                android:textColor="@color/white"
+                android:textSize="13.5sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:visibility="visible" />
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/fullscreen"

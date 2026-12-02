@@ -9,8 +9,8 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.LinearLayoutCompat;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewbinding.ViewBinding;
@@ -26,18 +26,16 @@ import com.fongmi.android.tv.bean.Group;
 import com.fongmi.android.tv.bean.Keep;
 import com.fongmi.android.tv.bean.Live;
 import com.fongmi.android.tv.bean.Site;
-import com.fongmi.android.tv.databinding.DialogMitaoSitePickerBinding;
 import com.fongmi.android.tv.event.ConfigEvent;
 import com.fongmi.android.tv.databinding.FragmentMitaoLiveBinding;
 import com.fongmi.android.tv.databinding.ItemMitaoChannelBinding;
-import com.fongmi.android.tv.databinding.ItemMitaoSiteBinding;
 import com.fongmi.android.tv.mitao.SiteClassifier;
 import com.fongmi.android.tv.ui.activity.LiveActivity;
 import com.fongmi.android.tv.ui.activity.SearchActivity;
 import com.fongmi.android.tv.ui.base.BaseFragment;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Task;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.fongmi.android.tv.ui.dialog.MitaoSitePicker;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
@@ -70,9 +68,7 @@ public class MitaoLiveFragment extends BaseFragment {
     private List<Group> mGroups = new ArrayList<>();
 
     // Switch-popup state, mirroring the home/drama pickers.
-    private List<Site> mPickerSites = new ArrayList<>();
-    private boolean mEditMode;
-    private BottomSheetDialog mPickerSheet;
+
 
     public static MitaoLiveFragment newInstance() {
         return new MitaoLiveFragment();
@@ -240,7 +236,7 @@ public class MitaoLiveFragment extends BaseFragment {
         if (favorites.isEmpty()) {
             TextView empty = new TextView(requireContext());
             empty.setText(R.string.mitao_live_fav_empty);
-            empty.setTextColor(0x80FFFFFF);
+            empty.setTextColor(ContextCompat.getColor(requireContext(), R.color.mitao_text2));
             empty.setTextSize(12);
             LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             params.topMargin = (int) ResUtil.dp2px(8);
@@ -259,7 +255,7 @@ public class MitaoLiveFragment extends BaseFragment {
     private TextView groupTitle(String text) {
         TextView title = new TextView(requireContext());
         title.setText(text);
-        title.setTextColor(0xFFFFFFFF);
+        title.setTextColor(ContextCompat.getColor(requireContext(), R.color.mitao_text));
         title.setTextSize(16);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -373,100 +369,20 @@ public class MitaoLiveFragment extends BaseFragment {
     // -------------------------------------------------------------- picker
 
     private void showSitePicker() {
-        mPickerSites = new ArrayList<>(SiteClassifier.filter(VodConfig.get().getSites(), SiteClassifier.Kind.LIVE));
-        if (mPickerSites.isEmpty()) return;
-        mEditMode = false;
-        DialogMitaoSitePickerBinding binding = DialogMitaoSitePickerBinding.inflate(LayoutInflater.from(requireContext()));
-        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
-        dialog.setContentView(binding.getRoot());
-        mPickerSheet = dialog;
-        SitePickerAdapter adapter = new SitePickerAdapter();
-        binding.list.setLayoutManager(new LinearLayoutManager(requireContext()));
-        binding.list.setAdapter(adapter);
-        ViewGroup.LayoutParams listParams = binding.list.getLayoutParams();
-        listParams.height = Math.min(mPickerSites.size() * (int) ResUtil.dp2px(52), (int) ResUtil.dp2px(420));
-        binding.list.setLayoutParams(listParams);
-        binding.close.setOnClickListener(view -> dialog.dismiss());
-        binding.editToggle.setText(R.string.home2_edit);
-        binding.editToggle.setOnClickListener(view -> {
-            mEditMode = !mEditMode;
-            binding.editToggle.setText(mEditMode ? R.string.home2_done : R.string.home2_edit);
-        });
-        dialog.setOnDismissListener(dismissed -> {
-            if (mPickerSheet == dialog) mPickerSheet = null;
-        });
-        dialog.show();
+        Site liveHome = SiteClassifier.getLiveHome(VodConfig.get().getSites());
+        MitaoSitePicker.show(requireActivity(), SiteClassifier.Kind.LIVE,
+                liveHome == null ? "" : liveHome.getKey(), new MitaoSitePicker.Listener() {
+                    @Override
+                    public void onPick(Site site) {
+                        SiteClassifier.setLiveHome(site);
+                        refresh();
+                    }
+
+                    @Override
+                    public void onMovedOut(Site moved, boolean wasCurrent, Site firstRemaining) {
+                        refresh();
+                    }
+                });
     }
 
-    private class SitePickerAdapter extends RecyclerView.Adapter<SitePickerAdapter.Holder> {
-
-        @NonNull
-        @Override
-        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new Holder(ItemMitaoSiteBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
-        }
-
-        @Override
-        public void onBindViewHolder(@NonNull Holder holder, int position) {
-            Site site = mPickerSites.get(position);
-            Site current = SiteClassifier.getLiveHome(VodConfig.get().getSites());
-            boolean isCurrent = current != null && site.getKey().equals(current.getKey());
-            holder.binding.name.setText(site.getDisplayName());
-            holder.binding.name.setTypeface(null, isCurrent ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-            holder.binding.dot.setVisibility(isCurrent ? View.VISIBLE : View.INVISIBLE);
-            holder.binding.chip.setText(kindLabel(SiteClassifier.classify(site)));
-            holder.binding.getRoot().setOnClickListener(view -> {
-                if (mEditMode) showKindChooser(site, this);
-                else {
-                    SiteClassifier.setLiveHome(site);
-                    refresh();
-                    if (mPickerSheet != null) mPickerSheet.dismiss();
-                }
-            });
-        }
-
-        @Override
-        public int getItemCount() {
-            return mPickerSites.size();
-        }
-
-        private class Holder extends RecyclerView.ViewHolder {
-
-            final ItemMitaoSiteBinding binding;
-
-            Holder(ItemMitaoSiteBinding binding) {
-                super(binding.getRoot());
-                this.binding = binding;
-            }
-        }
-    }
-
-    private void showKindChooser(Site site, SitePickerAdapter adapter) {
-        CharSequence[] labels = {
-                getString(R.string.home2_kind_vod),
-                getString(R.string.home2_kind_drama),
-                getString(R.string.home2_kind_live)};
-        new AlertDialog.Builder(requireContext())
-                .setTitle(site.getDisplayName())
-                .setItems(labels, (dialog, which) -> {
-                    SiteClassifier.Kind kind = SiteClassifier.Kind.values()[which];
-                    SiteClassifier.setKind(site, kind);
-                    mPickerSites.clear();
-                    mPickerSites.addAll(SiteClassifier.filter(VodConfig.get().getSites(), SiteClassifier.Kind.LIVE));
-                    adapter.notifyDataSetChanged();
-                    if (kind != SiteClassifier.Kind.LIVE) refresh();
-                })
-                .show();
-    }
-
-    private String kindLabel(SiteClassifier.Kind kind) {
-        switch (kind) {
-            case DRAMA:
-                return getString(R.string.home2_kind_drama);
-            case LIVE:
-                return getString(R.string.home2_kind_live);
-            default:
-                return getString(R.string.home2_kind_vod);
-        }
-    }
 }

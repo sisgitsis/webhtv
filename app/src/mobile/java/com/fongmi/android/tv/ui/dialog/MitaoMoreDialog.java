@@ -63,6 +63,6 @@ public class MitaoMoreDialog {
             listener.onMuteToggle(muteState[0]);
         });
         binding.cancel.setOnClickListener(view -> dialog.dismiss());
-        dialog.show();
+        MitaoDialogs.show(dialog, activity);
     }
 }

@@ -16,6 +16,7 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.pm.ShortcutInfoCompat;
 import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.core.graphics.drawable.IconCompat;
@@ -370,7 +371,7 @@ public class HomeActivity extends BaseActivity implements WebHomeChromeControlle
     private void applyNavSelection(boolean animate) {
         if (mBinding == null) return;
         for (int i = 0; i < NAV_COUNT; i++) {
-            int color = i == selectedNavIndex ? 0xFFFFFFFF : 0x99FFFFFF;
+            int color = ContextCompat.getColor(this, i == selectedNavIndex ? R.color.mitao_text : R.color.mitao_text2);
             navIconAt(i).setColorFilter(color);
             navLabelAt(i).setTextColor(color);
         }

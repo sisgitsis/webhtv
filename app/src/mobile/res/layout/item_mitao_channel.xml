@@ -30,7 +30,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:singleLine="true"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/mitao_text"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -58,7 +58,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:singleLine="true"
-            android:textColor="#B3FFFFFF"
+            android:textColor="@color/mitao_text2"
             android:textSize="12sp" />
 
     </LinearLayout>

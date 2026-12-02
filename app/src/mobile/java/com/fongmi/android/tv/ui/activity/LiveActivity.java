@@ -338,6 +338,9 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         mBinding.control.keep.setOnClickListener(view -> onKeepToggle());
         mBinding.control.osdDiagnostics.setOnClickListener(view -> onPlayParams());
         mBinding.control.play.setOnClickListener(view -> checkPlay());
+        mBinding.control.mitaoFsPlay.setOnClickListener(view -> checkPlay());
+        mBinding.control.mitaoFsSpeed.setOnClickListener(view -> onSpeed());
+        mBinding.control.mitaoFsChannels.setOnClickListener(view -> onMitaoChannels());
         mBinding.control.next.setOnClickListener(view -> nextChannel());
         mBinding.control.prev.setOnClickListener(view -> prevChannel());
         mBinding.control.right.lock.setOnClickListener(view -> onLock());
@@ -684,6 +687,7 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     }
 
     private boolean mMitaoMuted;
+    private com.fongmi.android.tv.ui.dialog.MitaoLpLiveDialog mLpLivePanel;
 
     private void onMitaoMore() {
         MitaoMoreDialog.show(this, new MitaoMoreDialog.Listener() {
@@ -1100,6 +1104,24 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
         mBinding.control.center.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.bottom.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.action.getRoot().setVisibility(embedded ? View.GONE : View.VISIBLE);
+        // MiTao design §13: the fullscreen live chrome mirrors the VOD
+        // one — back + channel name + keep star + ··· on top, and one
+        // bottom row (play/pause, seek, speed, channels). The text
+        // action strip, info, diagnostics and the resolution readout
+        // are hidden; the locked state is left to the generic rules.
+        boolean mitaoFs = isFullscreen() && !isLock();
+        if (mitaoFs) {
+            mBinding.control.info.setVisibility(View.GONE);
+            mBinding.control.osdDiagnostics.setVisibility(View.GONE);
+            mBinding.control.size.setVisibility(View.GONE);
+            mBinding.control.action.getRoot().setVisibility(View.GONE);
+            mBinding.control.center.setVisibility(View.GONE);
+            mBinding.control.right.getRoot().setVisibility(View.GONE);
+            mBinding.control.mitaoFsSpeed.setText(mBinding.control.action.speed.getText());
+        }
+        mBinding.control.mitaoFsPlay.setVisibility(mitaoFs ? View.VISIBLE : View.GONE);
+        mBinding.control.mitaoFsSpeed.setVisibility(mitaoFs ? View.VISIBLE : View.GONE);
+        mBinding.control.mitaoFsChannels.setVisibility(mitaoFs ? View.VISIBLE : View.GONE);
         mBinding.control.back.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.top.setVisibility(isLock() ? View.GONE : View.VISIBLE);
         mBinding.control.getRoot().setVisibility(View.VISIBLE);
@@ -1509,7 +1531,8 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     private void setSizeText() {
         String text = service() == null ? "" : player().getSizeText();
         mBinding.control.size.setText(text);
-        mBinding.control.size.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+        // MiTao design: no resolution readout in the fullscreen top bar.
+        mBinding.control.size.setVisibility(text.isEmpty() || isFullscreen() ? View.GONE : View.VISIBLE);
     }
 
     private void resetAdapter() {
@@ -1731,6 +1754,26 @@ public class LiveActivity extends PlaybackActivity implements CustomKeyDown.List
     private void updatePlayControl(boolean isPlaying) {
         mPiP.update(this, isPlaying);
         mBinding.control.play.setImageResource(isPlaying ? androidx.media3.ui.R.drawable.exo_icon_pause : androidx.media3.ui.R.drawable.exo_icon_play);
+        mBinding.control.mitaoFsPlay.setImageResource(isPlaying ? androidx.media3.ui.R.drawable.exo_icon_pause : androidx.media3.ui.R.drawable.exo_icon_play);
+    }
+
+    /** MiTao design §13: the fullscreen channel/EPG side panel. */
+    private void onMitaoChannels() {
+        hideControl();
+        if (mLpLivePanel == null) mLpLivePanel = new com.fongmi.android.tv.ui.dialog.MitaoLpLiveDialog(this, channel -> {
+            // Tapping the playing channel is a no-op here — routing it
+            // through selectChannel would trigger the drawer's
+            // current-channel behaviours (line dialog / EPG popover)
+            // on top of this panel.
+            if (channel == mChannel) return;
+            Group group = channel.getGroup();
+            if (group != null && !group.equals(mGroup)) onItemClick(group);
+            onItemClick(channel);
+            if (mLpLivePanel != null) mLpLivePanel.refreshCurrent(channel);
+        });
+        java.util.List<Group> groups = new java.util.ArrayList<>();
+        for (int i = 0; i < mGroupAdapter.getItemCount(); i++) groups.add(mGroupAdapter.get(i));
+        mLpLivePanel.show(groups, mChannel, mViewModel.getZoneId());
     }
 
     @Override

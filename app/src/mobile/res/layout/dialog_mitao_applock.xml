@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/mitao_my_applock"
-            android:textColor="#FFFFFFFF"
+            android:textColor="@color/mitao_text"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -35,7 +35,7 @@
             android:layout_height="wrap_content"
             android:padding="6dp"
             android:text="✕"
-            android:textColor="#99FFFFFF"
+            android:textColor="@color/mitao_text2"
             android:textSize="15sp" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
@@ -91,7 +91,7 @@
             android:layout_height="16dp"
             android:layout_marginStart="8dp"
             android:src="@drawable/ic_mitao_chev"
-            app:tint="#66FFFFFF" />
+            app:tint="@color/mitao_icon" />
 
     </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -101,7 +101,7 @@
         android:paddingStart="12dp"
         android:paddingTop="8dp"
         android:text="@string/mitao_lock_note"
-        android:textColor="#66FFFFFF"
+        android:textColor="@color/mitao_text3"
         android:textSize="11sp" />
 
 </androidx.appcompat.widget.LinearLayoutCompat>

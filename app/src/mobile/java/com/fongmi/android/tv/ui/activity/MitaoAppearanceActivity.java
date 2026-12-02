@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.TextView;
 
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.viewbinding.ViewBinding;
 
@@ -103,7 +104,7 @@ public class MitaoAppearanceActivity extends BaseActivity {
 
     private void styleChip(TextView chip, boolean selected) {
         chip.setBackgroundResource(selected ? R.drawable.shape_mitao_follow_pill : R.drawable.shape_mitao_chip_off);
-        chip.setTextColor(selected ? 0xFFFFFFFF : 0xCCFFFFFF);
+        chip.setTextColor(selected ? 0xFFFFFFFF : ContextCompat.getColor(this, R.color.mitao_text));
     }
 
     private void chooseLanguage() {

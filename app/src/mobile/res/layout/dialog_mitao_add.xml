@@ -29,7 +29,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/mitao_add_title"
-                android:textColor="#FFFFFFFF"
+                android:textColor="@color/mitao_text"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -39,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:padding="6dp"
                 android:text="✕"
-                android:textColor="#99FFFFFF"
+                android:textColor="@color/mitao_text2"
                 android:textSize="15sp" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
@@ -58,7 +58,7 @@
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:src="@drawable/ic_mitao_link"
-                app:tint="#99FFFFFF" />
+                app:tint="@color/mitao_text2" />
 
             <EditText
                 android:id="@+id/inputUrl"
@@ -72,8 +72,8 @@
                 android:paddingTop="11dp"
                 android:paddingBottom="11dp"
                 android:singleLine="true"
-                android:textColor="#FFFFFFFF"
-                android:textColorHint="#66FFFFFF"
+                android:textColor="@color/mitao_text"
+                android:textColorHint="@color/mitao_text3"
                 android:textSize="14sp" />
 
             <TextView
@@ -86,7 +86,7 @@
                 android:paddingEnd="10dp"
                 android:paddingBottom="5dp"
                 android:text="@string/mitao_add_scan"
-                android:textColor="#FFFFFFFF"
+                android:textColor="@color/mitao_text"
                 android:textSize="12sp" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
@@ -102,7 +102,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/mitao_add_name"
-                android:textColor="#99FFFFFF"
+                android:textColor="@color/mitao_text2"
                 android:textSize="13sp" />
 
             <TextView
@@ -110,7 +110,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:text="@string/mitao_add_optional"
-                android:textColor="#66FFFFFF"
+                android:textColor="@color/mitao_text3"
                 android:textSize="11sp" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
@@ -129,7 +129,7 @@
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:src="@drawable/ic_mitao_edit"
-                app:tint="#99FFFFFF" />
+                app:tint="@color/mitao_text2" />
 
             <EditText
                 android:id="@+id/inputName"
@@ -143,8 +143,8 @@
                 android:paddingTop="11dp"
                 android:paddingBottom="11dp"
                 android:singleLine="true"
-                android:textColor="#FFFFFFFF"
-                android:textColorHint="#66FFFFFF"
+                android:textColor="@color/mitao_text"
+                android:textColorHint="@color/mitao_text3"
                 android:textSize="14sp" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
@@ -154,7 +154,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:text="@string/mitao_add_kind"
-            android:textColor="#99FFFFFF"
+            android:textColor="@color/mitao_text2"
             android:textSize="13sp" />
 
         <androidx.appcompat.widget.LinearLayoutCompat
@@ -187,7 +187,7 @@
                 android:paddingEnd="14dp"
                 android:paddingBottom="7dp"
                 android:text="@string/mitao_kind_vod"
-                android:textColor="#B3FFFFFF"
+                android:textColor="@color/mitao_text"
                 android:textSize="13sp" />
 
             <TextView
@@ -201,7 +201,7 @@
                 android:paddingEnd="14dp"
                 android:paddingBottom="7dp"
                 android:text="@string/mitao_kind_drama"
-                android:textColor="#B3FFFFFF"
+                android:textColor="@color/mitao_text"
                 android:textSize="13sp" />
 
             <TextView
@@ -215,7 +215,7 @@
                 android:paddingEnd="14dp"
                 android:paddingBottom="7dp"
                 android:text="@string/mitao_kind_live"
-                android:textColor="#B3FFFFFF"
+                android:textColor="@color/mitao_text"
                 android:textSize="13sp" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
@@ -236,7 +236,7 @@
                 android:paddingTop="11dp"
                 android:paddingBottom="11dp"
                 android:text="@string/mitao_add_cancel"
-                android:textColor="#FFFFFFFF"
+                android:textColor="@color/mitao_text"
                 android:textSize="14sp" />
 
             <TextView
@@ -262,14 +262,14 @@
             android:gravity="center"
             android:lineSpacingMultiplier="1.3"
             android:text="@string/mitao_add_note"
-            android:textColor="#80FFFFFF"
+            android:textColor="@color/mitao_text2"
             android:textSize="11sp" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginTop="16dp"
-            android:background="#14FFFFFF" />
+            android:background="@color/mitao_divider" />
 
         <androidx.appcompat.widget.LinearLayoutCompat
             android:id="@+id/recToggle"
@@ -284,7 +284,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/mitao_add_recommended"
-                android:textColor="#FFFFFFFF"
+                android:textColor="@color/mitao_text"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -294,7 +294,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:textColor="#99FFFFFF"
+                android:textColor="@color/mitao_text2"
                 android:textSize="12sp" />
 
             <TextView
@@ -302,7 +302,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="▸"
-                android:textColor="#99FFFFFF"
+                android:textColor="@color/mitao_text2"
                 android:textSize="14sp" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
@@ -327,7 +327,7 @@
                 android:paddingTop="6dp"
                 android:paddingBottom="6dp"
                 android:text="@string/mitao_add_all_added"
-                android:textColor="#99FFFFFF"
+                android:textColor="@color/mitao_text2"
                 android:textSize="13sp"
                 android:visibility="gone" />
 
@@ -346,7 +346,7 @@
                 android:layout_height="wrap_content"
                 android:paddingTop="4dp"
                 android:text="@string/mitao_add_disclaimer"
-                android:textColor="#66FFFFFF"
+                android:textColor="@color/mitao_text3"
                 android:textSize="11sp" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>

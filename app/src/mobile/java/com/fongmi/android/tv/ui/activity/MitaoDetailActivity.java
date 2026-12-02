@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import androidx.core.content.ContextCompat;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -167,7 +168,7 @@ public class MitaoDetailActivity extends BaseActivity {
             LinearLayoutCompat.LayoutParams params = new LinearLayoutCompat.LayoutParams(width, height);
             params.setMarginEnd(margin);
             view.setLayoutParams(params);
-            view.setBackgroundColor(0xFF26242F);
+            view.setBackgroundColor(ContextCompat.getColor(this, R.color.mitao_tile));
             view.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
             view.setShapeAppearanceModel(view.getShapeAppearanceModel().toBuilder()
                     .setAllCorners(com.google.android.material.shape.CornerFamily.ROUNDED, 8 * getResources().getDisplayMetrics().density)
@@ -190,8 +191,8 @@ public class MitaoDetailActivity extends BaseActivity {
         boolean kept = Keep.find(VodConfig.getCid(), extra("historyKey")) != null;
         mBinding.keepBtn.setBackgroundResource(kept ? R.drawable.shape_mitao_btn_on : R.drawable.shape_mitao_btn_chip);
         mBinding.keepIcon.setImageResource(kept ? R.drawable.ic_mitao_star_fill : R.drawable.ic_mitao_star);
-        mBinding.keepIcon.setImageTintList(ColorStateList.valueOf(kept ? 0xFFFF707A : 0xFFFFFFFF));
-        mBinding.keepText.setTextColor(kept ? 0xFFFF707A : 0xFFFFFFFF);
+        mBinding.keepIcon.setImageTintList(ColorStateList.valueOf(kept ? 0xFFFF707A : ContextCompat.getColor(this, R.color.mitao_text)));
+        mBinding.keepText.setTextColor(kept ? 0xFFFF707A : ContextCompat.getColor(this, R.color.mitao_text));
     }
 
     private void onKeepToggle() {
@@ -230,8 +231,8 @@ public class MitaoDetailActivity extends BaseActivity {
     private void applyFollowState(boolean followed) {
         mBinding.followBtn.setBackgroundResource(followed ? R.drawable.shape_mitao_btn_on : R.drawable.shape_mitao_btn_chip);
         mBinding.followText.setText(followed ? R.string.following_added : R.string.mitao_detail_follow);
-        mBinding.followText.setTextColor(followed ? 0xFFFF707A : 0xFFFFFFFF);
-        mBinding.followIcon.setImageTintList(ColorStateList.valueOf(followed ? 0xFFFF707A : 0xFFFFFFFF));
+        mBinding.followText.setTextColor(followed ? 0xFFFF707A : ContextCompat.getColor(this, R.color.mitao_text));
+        mBinding.followIcon.setImageTintList(ColorStateList.valueOf(followed ? 0xFFFF707A : ContextCompat.getColor(this, R.color.mitao_text)));
     }
 
     private void onFollowToggle() {
