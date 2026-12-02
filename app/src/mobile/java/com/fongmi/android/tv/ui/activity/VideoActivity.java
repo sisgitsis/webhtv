@@ -1873,7 +1873,10 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         mBinding.more.setOnClickListener(view -> onMore());
         mBinding.shortDisplay.setOnClickListener(view -> onShortDisplay());
         if (mBinding.following != null) mBinding.following.setOnClickListener(view -> onFollowing());
-        mBinding.mitaoDetail.setOnClickListener(view -> onMitaoDetail());
+        // mitaoDetail exists only in the portrait layout; the land and
+        // sw600dp variants have no detail body, so the binding field is
+        // null there (registering unguarded crashed landscape starts).
+        if (mBinding.mitaoDetail != null) mBinding.mitaoDetail.setOnClickListener(view -> onMitaoDetail());
         if (mBinding.keepAction != null) mBinding.keepAction.setOnClickListener(view -> onKeep());
         if (mBinding.shareAction != null) mBinding.shareAction.setOnClickListener(view -> onShare(mBinding.control.title.getText()));
         mBinding.search.setOnClickListener(view -> onSearch());

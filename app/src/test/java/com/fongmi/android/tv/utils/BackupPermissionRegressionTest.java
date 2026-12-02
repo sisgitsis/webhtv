@@ -14,7 +14,7 @@ public class BackupPermissionRegressionTest {
     @Test
     public void backupAndRestoreStopWhenFilePermissionIsDenied() throws Exception {
         assertPermissionGuard(source("leanback", "java", "com", "fongmi", "android", "tv", "ui", "activity", "SettingActivity.java"));
-        assertPermissionGuard(source("mobile", "java", "com", "fongmi", "android", "tv", "ui", "fragment", "SettingFragment.java"));
+        assertPermissionGuard(source("mobile", "java", "com", "fongmi", "android", "tv", "ui", "fragment", "MitaoMyFragment.java"));
     }
 
     @Test

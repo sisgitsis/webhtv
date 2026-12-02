@@ -448,7 +448,7 @@ setpage() {
   for BACKTRY in 1 2; do
     adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
     adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
-    if grep -q '我的收藏' /tmp/dump.xml; then break; fi
+    if grep -q '我的收藏\|订阅管理\|数据与网络' /tmp/dump.xml; then break; fi
     adb shell input keyevent BACK
     sleep 2
   done
@@ -476,7 +476,10 @@ setpage TMDB 19-set-tmdb
 setpage "AI 服务" 20-set-ai
 setpage 个性设置 21-set-personal
 # Dialog-style rows: appearance picker, DoH picker, app lock, about.
-ensure_in_app
+# Round 24: this block needs the My page itself, not just the app in
+# the foreground — in rounds 22/23 the taps wandered the home page and
+# the BACKs exited to the launcher, losing all four shots.
+ensure_my_page
 mtap 外观与语言 || true; sleep 2; shot 22-appearance.png; adb shell input keyevent BACK; sleep 1
 mtap DoH || true; sleep 2; shot 25-doh.png; adb shell input keyevent BACK; sleep 1
 mtap 应用锁 || true; sleep 2; shot 23-applock.png; tap_id closeBtn || true; sleep 1
@@ -491,9 +494,20 @@ ensure_in_app
 # page and a real search's results.
 mtap 更多 || true
 sleep 4
+# Round 24: verify the category page really opened (its filter bar
+# only exists in FolderActivity); retry the tap once if not, and only
+# BACK out when it opened — a blind BACK on the home page exits the
+# app and cost round 23 its search shots.
+CATOPEN=0
+for TRY in 1 2; do
+  adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
+  if grep -q 'filterBar' /tmp/dump.xml; then CATOPEN=1; break; fi
+  if [ "$TRY" = 1 ]; then mtap 更多 || true; sleep 4; fi
+done
 shot 32-category.png
-adb shell input keyevent BACK
-sleep 2
+if [ "$CATOPEN" = 1 ]; then adb shell input keyevent BACK; sleep 2; fi
+ensure_in_app
 tap_id search || true
 sleep 3
 shot 26-search.png
@@ -506,8 +520,7 @@ if tap_id keyword; then
 fi
 adb shell input keyevent BACK
 sleep 1
-adb shell input keyevent BACK
-sleep 1
+ensure_in_app
 
 # Round 15: the picker, VOD player and short-drama player again, with
 # round 14's failure modes fixed:
@@ -598,7 +611,9 @@ sleep 1
 adb shell input tap 540 500
 sleep 1
 tap_id_wake speed || true
-sleep 2
+# Round 24: shoot immediately — round 23's extra sleep let the
+# controls (and the popover's anchor) hide before the shot.
+sleep 1
 shot 40-speed-pop.png
 adb shell input tap 540 400
 sleep 1
@@ -623,11 +638,19 @@ adb shell input keyevent BACK
 sleep 1
 adb shell input keyevent BACK
 sleep 1
-adb shell settings put system accelerometer_rotation 0
-adb shell settings put system user_rotation 1
-sleep 3
-adb shell input tap 1200 500
-sleep 1
+# Round 24: only rotate when the player is still foreground (its
+# control bar carries mitaoMore in both orientations). In round 23
+# the BACKs had already exited to the home page, and the landscape
+# tap on the hero opened the player IN LANDSCAPE, which crashed on
+# the portrait-only detail view (fixed in the app since; still, do
+# not tap blind).
+if dump_grep 'mitaoMore'; then
+  adb shell settings put system accelerometer_rotation 0
+  adb shell settings put system user_rotation 1
+  sleep 3
+  adb shell input tap 1200 500
+  sleep 1
+fi
 shot 28-vod-land.png
 adb shell settings put system user_rotation 0
 adb shell settings put system accelerometer_rotation 1
@@ -750,21 +773,40 @@ if ! dump_grep 'id/navTabVod'; then
 fi
 tap_id navTabSetting
 sleep 2
-mtap 应用锁 || true
-sleep 2
-if tap_id pinRow; then
+# Round 24: round 23's finale never engaged the lock (the PIN-set
+# taps missed), so 34 caught the home page mid-load. Set the PIN
+# with a fallback tap target, then after the relaunch POLL for the
+# lock screen before shooting; one full retry if it never appears.
+set_pin_and_lock() {
+  mtap 应用锁 || true
   sleep 2
-  adb shell input text '1111'
+  if tap_id pinRow || tap_id lockPinSwitch; then
+    sleep 2
+    adb shell input text '1111'
+    sleep 1
+    tap_text 确定
+    sleep 1
+  fi
+  tap_id closeBtn || true
   sleep 1
-  tap_text 确定
+  adb shell am force-stop "$PKG"
   sleep 1
+  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+}
+wait_lock_screen() {
+  for W in 1 2 3 4 5 6; do
+    sleep 3
+    if dump_grep '秘桃影视已锁定'; then return 0; fi
+  done
+  return 1
+}
+set_pin_and_lock
+if ! wait_lock_screen; then
+  tap_id navTabSetting || true
+  sleep 2
+  set_pin_and_lock
+  wait_lock_screen || true
 fi
-tap_id closeBtn || true
-sleep 1
-adb shell am force-stop "$PKG"
-sleep 1
-adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-sleep 5
 shot 34-lock-screen.png
 tap_text 1
 sleep 1
