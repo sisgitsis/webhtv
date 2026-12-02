@@ -128,6 +128,30 @@ PYEOF
 # re-reads the actual state each round: if the menu marker (the dialog's
 # 投屏 row) is in the dump we are done; if the ··· button is in the dump
 # we tap it; otherwise we wake the controls and look again.
+tap_text_contains() {
+  adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
+  local point
+  point="$(python3 - "$1" <<'PYEOF'
+import re, sys
+target = sys.argv[1]
+xml = open('/tmp/dump.xml', encoding='utf-8', errors='ignore').read()
+for node in re.findall(r'<node[^>]*>', xml):
+    if 'text="' in node and target in node.split('text="', 1)[1].split('"', 1)[0]:
+        b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
+        if b:
+            x1, y1, x2, y2 = map(int, b.groups())
+            print((x1 + x2) // 2, (y1 + y2) // 2)
+            break
+PYEOF
+)"
+  if [ -n "$point" ]; then
+    adb shell input tap $point
+    return 0
+  fi
+  return 1
+}
+
 open_live_menu() {
   for attempt in 1 2 3 4; do
     adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
@@ -492,7 +516,10 @@ shot 06-home-again.png
 ensure_in_app
 # Round 20: the category page behind a row's 更多, then the search
 # page and a real search's results.
-mtap 更多 || true
+# Round 25: the row label is "更多 ›", so exact-text mtap never
+# matched it (rounds 23/24) — tap by contains, with mtap's scrolling
+# as the fallback bringer-into-view.
+tap_text_contains 更多 || { mtap 更多 || true; tap_text_contains 更多 || true; }
 sleep 4
 # Round 24: verify the category page really opened (its filter bar
 # only exists in FolderActivity); retry the tap once if not, and only
@@ -503,7 +530,7 @@ for TRY in 1 2; do
   adb shell uiautomator dump /sdcard/dump.xml >/dev/null 2>&1
   adb exec-out cat /sdcard/dump.xml > /tmp/dump.xml 2>/dev/null
   if grep -q 'filterBar' /tmp/dump.xml; then CATOPEN=1; break; fi
-  if [ "$TRY" = 1 ]; then mtap 更多 || true; sleep 4; fi
+  if [ "$TRY" = 1 ]; then tap_text_contains 更多 || true; sleep 4; fi
 done
 shot 32-category.png
 if [ "$CATOPEN" = 1 ]; then adb shell input keyevent BACK; sleep 2; fi
@@ -511,7 +538,7 @@ ensure_in_app
 tap_id search || true
 sleep 3
 shot 26-search.png
-if tap_id keyword; then
+if tap_id keyword || { adb shell input tap 540 210; sleep 1; dump_grep 'id/keyword'; }; then
   adb shell input text '万妖图录传'
   sleep 1
   adb shell input keyevent 66
@@ -573,6 +600,12 @@ back_to_home() {
     adb shell input keyevent BACK
     sleep 2
   done
+  # Round 25: BACKs do nothing on the launcher (round 24's drama
+  # block died there) — relaunch the app instead.
+  if dump_grep 'Play Store'; then
+    adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+    sleep 6
+  fi
   dump_grep 'id/navTabVod'
 }
 
@@ -633,11 +666,20 @@ open_live_menu
 sleep 1
 adb shell input tap 400 1638
 sleep 2
+# Round 25: only BACK out of what actually opened. In round 24 the
+# cast sheet never opened and the two blind BACKs exited first the
+# player, then the app — the drama block ran on the launcher.
+CASTOPEN=0
+if dump_grep '投屏到'; then CASTOPEN=1; fi
 shot 29-cast.png
-adb shell input keyevent BACK
-sleep 1
-adb shell input keyevent BACK
-sleep 1
+if [ "$CASTOPEN" = 1 ]; then
+  adb shell input keyevent BACK
+  sleep 1
+  if dump_grep '后台播放'; then adb shell input keyevent BACK; sleep 1; fi
+elif dump_grep '后台播放'; then
+  adb shell input keyevent BACK
+  sleep 1
+fi
 # Round 24: only rotate when the player is still foreground (its
 # control bar carries mitaoMore in both orientations). In round 23
 # the BACKs had already exited to the home page, and the landscape
@@ -650,8 +692,19 @@ if dump_grep 'mitaoMore'; then
   sleep 3
   adb shell input tap 1200 500
   sleep 1
+  shot 28-vod-land.png
+  # Round 25: the speed popover attempt belongs here — in fullscreen
+  # the control bar's speed button is really tappable, unlike the
+  # portrait attempt earlier (which keeps missing it). This shot
+  # overwrites the portrait 40 when it runs.
+  tap_id_wake speed || true
+  sleep 1
+  shot 40-speed-pop.png
+  adb shell input tap 600 400
+  sleep 1
+else
+  shot 28-vod-land.png
 fi
-shot 28-vod-land.png
 adb shell settings put system user_rotation 0
 adb shell settings put system accelerometer_rotation 1
 sleep 2

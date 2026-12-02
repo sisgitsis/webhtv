@@ -266,4 +266,5 @@
     <string name="mitao_voice_listening">正在聆聽，說出片名…</string>
     <string name="mitao_voice_unavailable">本機語音搜尋不可用</string>
     <string name="mitao_lock_cancel">取消</string>
+    <string name="mitao_lock_finger_off">未開啟指紋解鎖，可在「我的 · 應用鎖」中開啟</string>
 </resources>

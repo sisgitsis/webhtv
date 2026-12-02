@@ -3770,7 +3770,9 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         // 中间悬浮的上集/下集按钮只根据集数显示，不受底部动作栏设置影响。
         mBinding.control.next.setVisibility(size < 2 ? View.GONE : View.VISIBLE);
         mBinding.control.prev.setVisibility(size < 2 ? View.GONE : View.VISIBLE);
-        mBinding.reverse.setVisibility(size < 2 ? View.GONE : View.VISIBLE);
+        // MiTao design: no sort toggle on the episode title bar, and
+        // the inline episode list is always the grid (below).
+        mBinding.reverse.setVisibility(View.GONE);
         updateEpisodeReverseButton();
         if (shouldUseUpstreamNativeEpisodeModule()) {
             setUpstreamNativeEpisodeItems(items);
@@ -3778,16 +3780,12 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         }
         mEpisodeAdapter.setUseTmdbCard(useTmdbCard);
         boolean showViewMode = size > 1;
-        if (showViewMode) mEpisodeGridMode = Setting.getTmdbEpisodeGridMode();
-        if (!showViewMode) mEpisodeGridMode = true;
+        mEpisodeGridMode = true;
         updateEpisodeViewModeButton();
         updateEpisodeFileNameButton();
         android.util.Log.d("VideoActivity", "setEpisodeAdapter - showViewMode=" + showViewMode + ", useTmdbCard=" + useTmdbCard + ", size=" + size);
-        if (mBinding.episodeViewMode != null) mBinding.episodeViewMode.setVisibility(showViewMode ? View.VISIBLE : View.GONE);
-        if (mBinding.episodeFileName != null) {
-            mBinding.episodeFileName.setVisibility(showViewMode ? View.VISIBLE : View.GONE);
-            android.util.Log.d("VideoActivity", "episodeFileName visibility set to " + (showViewMode ? "VISIBLE" : "GONE"));
-        }
+        if (mBinding.episodeViewMode != null) mBinding.episodeViewMode.setVisibility(View.GONE);
+        if (mBinding.episodeFileName != null) mBinding.episodeFileName.setVisibility(View.GONE);
         mBinding.episode.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.more.setVisibility(View.GONE);
         List<EpisodeGroupAdapter.Group> groups = EpisodeGroupAdapter.buildExact(size, getSelectedEpisodePosition(items), mHistory != null && mHistory.isRevSort(), EpisodeRangePolicy.MITAO_SEGMENT_SIZE);
@@ -3803,12 +3801,12 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     private void setUpstreamNativeEpisodeItems(List<Episode> items) {
         int size = items.size();
-        mEpisodeGridMode = Setting.getTmdbEpisodeGridMode();
+        mEpisodeGridMode = true;
         mEpisodeAdapter.setUseTmdbCard(false);
         updateEpisodeViewModeButton();
         updateEpisodeFileNameButton();
-        if (mBinding.episodeViewMode != null) mBinding.episodeViewMode.setVisibility(size > 1 ? View.VISIBLE : View.GONE);
-        if (mBinding.episodeFileName != null) mBinding.episodeFileName.setVisibility(size > 1 ? View.VISIBLE : View.GONE);
+        if (mBinding.episodeViewMode != null) mBinding.episodeViewMode.setVisibility(View.GONE);
+        if (mBinding.episodeFileName != null) mBinding.episodeFileName.setVisibility(View.GONE);
         mBinding.episode.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.more.setVisibility(View.GONE);
         List<EpisodeGroupAdapter.Group> groups = EpisodeGroupAdapter.buildExact(size, getSelectedEpisodePosition(items), mHistory != null && mHistory.isRevSort(), EpisodeRangePolicy.MITAO_SEGMENT_SIZE);
@@ -7043,17 +7041,16 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
         int size = items.size();
         boolean useTmdbCard = shouldUseTmdbEpisodeCards(items);
         boolean showViewMode = size > 1;
-        if (showViewMode) mEpisodeGridMode = Setting.getTmdbEpisodeGridMode();
-        if (!showViewMode) mEpisodeGridMode = true;
+        mEpisodeGridMode = true;
         PlayerButtonSetting.apply(mBinding.control.action.episodes, PlayerButtonSetting.EPISODES, size >= 2);
         PlayerButtonSetting.apply(mBinding.control.action.next, PlayerButtonSetting.NEXT, size >= 2);
         PlayerButtonSetting.apply(mBinding.control.action.prev, PlayerButtonSetting.PREV, size >= 2);
         applyActionButtonVisibility();
         mBinding.control.next.setVisibility(size < 2 ? View.GONE : View.VISIBLE);
         mBinding.control.prev.setVisibility(size < 2 ? View.GONE : View.VISIBLE);
-        mBinding.reverse.setVisibility(size < 2 ? View.GONE : View.VISIBLE);
-        if (mBinding.episodeViewMode != null) mBinding.episodeViewMode.setVisibility(showViewMode ? View.VISIBLE : View.GONE);
-        if (mBinding.episodeFileName != null) mBinding.episodeFileName.setVisibility(showViewMode ? View.VISIBLE : View.GONE);
+        mBinding.reverse.setVisibility(View.GONE);
+        if (mBinding.episodeViewMode != null) mBinding.episodeViewMode.setVisibility(View.GONE);
+        if (mBinding.episodeFileName != null) mBinding.episodeFileName.setVisibility(View.GONE);
         mBinding.episode.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         mBinding.more.setVisibility(View.GONE);
         List<EpisodeGroupAdapter.Group> groups = EpisodeGroupAdapter.buildExact(size, getSelectedEpisodePosition(items), mHistory != null && mHistory.isRevSort(), EpisodeRangePolicy.MITAO_SEGMENT_SIZE);

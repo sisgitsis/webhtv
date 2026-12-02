@@ -49,10 +49,16 @@ public class MitaoLockActivity extends AppCompatActivity implements Biometric.Ca
             buildDots();
             buildPad();
         }
+        // Design (§11): the fingerprint button belongs to the lock
+        // screen's fixed layout, so it stays visible — dimmed with an
+        // explanatory toast when fingerprint unlock is not enabled.
+        mBinding.fingerBtn.setVisibility(View.VISIBLE);
         if (MitaoAppLock.fingerUsable()) {
-            mBinding.fingerBtn.setVisibility(View.VISIBLE);
             mBinding.fingerBtn.setOnClickListener(view -> Biometric.show(this));
             Biometric.show(this);
+        } else {
+            mBinding.fingerBtn.setAlpha(0.35f);
+            mBinding.fingerBtn.setOnClickListener(view -> Notify.show(R.string.mitao_lock_finger_off));
         }
         // Design (§11): the lock screen carries an explicit 取消 — same
         // outcome as system back (SplashActivity then closes the app).

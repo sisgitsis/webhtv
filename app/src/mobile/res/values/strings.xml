@@ -266,4 +266,5 @@
     <string name="mitao_voice_listening">Listening, say a title…</string>
     <string name="mitao_voice_unavailable">Voice search is unavailable on this device</string>
     <string name="mitao_lock_cancel">Cancel</string>
+    <string name="mitao_lock_finger_off">Fingerprint unlock is off — enable it in Me · App lock</string>
 </resources>

@@ -5,26 +5,26 @@
         <selector>
             <item android:state_activated="true">
                 <shape android:shape="rectangle">
-                    <corners android:radius="8dp" />
-                    <solid android:color="@color/black_60" />
+                    <corners android:radius="10dp" />
+                    <solid android:color="#3DE8323F" />
                 </shape>
             </item>
             <item android:state_selected="true">
                 <shape android:shape="rectangle">
-                    <corners android:radius="8dp" />
-                    <solid android:color="@color/black_60" />
+                    <corners android:radius="10dp" />
+                    <solid android:color="#3DE8323F" />
                 </shape>
             </item>
             <item android:state_focused="true">
                 <shape android:shape="rectangle">
-                    <corners android:radius="8dp" />
-                    <solid android:color="@color/black_50" />
+                    <corners android:radius="10dp" />
+                    <solid android:color="#26FFFFFF" />
                 </shape>
             </item>
             <item>
                 <shape android:shape="rectangle">
-                    <corners android:radius="8dp" />
-                    <solid android:color="@color/black_30" />
+                    <corners android:radius="10dp" />
+                    <solid android:color="#14FFFFFF" />
                 </shape>
             </item>
         </selector>
