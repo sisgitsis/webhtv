@@ -782,6 +782,24 @@ if [ "$LANDOK" = 0 ]; then
   sleep 1
   if dump_grep 'mitaoMore'; then LANDOK=1; fi
 fi
+if [ "$LANDOK" = 0 ]; then
+  # Round 39: the cast/detail steps drifted off the player entirely
+  # (28 fell to the else branch and the whole fullscreen block was
+  # skipped, so the batch-18 sheet fix got no landscape proof).
+  # Re-enter the player the same way the VOD block does and check
+  # once more before giving up on the block.
+  back_to_home
+  sleep 1
+  adb shell input tap 167 1800
+  sleep 20
+  if dump_grep '暂无播放数据'; then
+    tap_text 重试
+    sleep 12
+  fi
+  adb shell input tap 540 500
+  sleep 1
+  if dump_grep 'mitaoMore'; then LANDOK=1; fi
+fi
 if [ "$LANDOK" = 1 ]; then
   adb shell settings put system accelerometer_rotation 0
   adb shell settings put system user_rotation 1
