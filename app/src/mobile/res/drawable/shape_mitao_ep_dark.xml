@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MiTao: episode panel background, pinned to the dark glass value in
+     both themes (panel content is white by design). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#F70F0F15" />
+    <corners android:topLeftRadius="20dp" android:topRightRadius="20dp" />
+</shape>
