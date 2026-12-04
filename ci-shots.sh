@@ -311,7 +311,7 @@ if [ "$NOW_OK" = "1" ]; then
   # known position directly (2nd row of the open menu), fall back
   # to tap_text, and save the hierarchy for diagnosis either way.
   sleep 2
-  adb shell input tap 400 1763
+  adb shell input tap 400 1888
   sleep 2
   if ! dump_grep '复制文案'; then
     tap_text 分享
