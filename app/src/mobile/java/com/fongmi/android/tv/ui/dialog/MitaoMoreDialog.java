@@ -62,7 +62,6 @@ public class MitaoMoreDialog {
             binding.mute.setText(muteState[0] ? R.string.mitao_more_unmute : R.string.mitao_more_mute);
             listener.onMuteToggle(muteState[0]);
         });
-        binding.cancel.setOnClickListener(view -> dialog.dismiss());
         MitaoDialogs.show(dialog, activity);
     }
 }

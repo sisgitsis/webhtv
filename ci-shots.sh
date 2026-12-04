@@ -262,6 +262,8 @@ adb exec-out cat /sdcard/dump.xml > shots/seed-dump.xml 2>/dev/null
 tap_id navTabVod
 sleep 6
 shot 02-home.png
+sleep 12
+shot 02b-home-later.png
 
 tap_id navTabDrama
 # The drama home site is a py spider whose first run under ARM

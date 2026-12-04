@@ -66,7 +66,6 @@ public class MitaoShareDialog {
             Notify.show(activity.getString(R.string.mitao_share_copied));
             dialog.dismiss();
         });
-        binding.cancel.setOnClickListener(view -> dialog.dismiss());
         MitaoDialogs.show(dialog, activity);
     }
 

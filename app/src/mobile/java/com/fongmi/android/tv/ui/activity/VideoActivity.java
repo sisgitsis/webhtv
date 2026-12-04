@@ -732,7 +732,11 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
 
     @Override
     protected boolean customWall() {
-        return true;
+        // MiTao: the design's player page sits on a solid page background;
+        // upstream's poster wallpaper bled through the whole body and
+        // washed out the white episode text on bright posters (ka's real
+        // phone, 2026-12-04: every episode but the selected one invisible).
+        return false;
     }
 
     @Override

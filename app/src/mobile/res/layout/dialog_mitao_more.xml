@@ -80,22 +80,5 @@
         android:textColor="@android:color/white"
         android:textSize="15sp" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="6dp"
-        android:background="#33FFFFFF" />
-
-    <TextView
-        android:id="@+id/cancel"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/selectableItemBackground"
-        android:gravity="center"
-        android:paddingTop="13dp"
-        android:paddingBottom="7dp"
-        android:text="@string/mitao_share_cancel"
-        android:textColor="@android:color/white"
-        android:textSize="15sp" />
 
 </LinearLayout>

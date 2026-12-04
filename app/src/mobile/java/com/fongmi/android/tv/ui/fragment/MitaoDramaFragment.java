@@ -560,17 +560,25 @@ public class MitaoDramaFragment extends BaseFragment {
 
         private void bindHero(HeroHolder holder) {
             Drama2HeroBinding binding = holder.binding;
+            boolean fresh = mHeroBinding != binding;
             mHeroBinding = binding;
-            mHeroFront = true;
-            binding.imgFront.setAlpha(1f);
-            binding.imgBack.setAlpha(0f);
+            if (fresh) {
+                mHeroFront = true;
+                binding.imgFront.setAlpha(1f);
+                binding.imgBack.setAlpha(0f);
+                // Keep the current slide on a rebind; only the very first
+                // bind starts at index 0 (mHeroIndex's initial value).
+                showHeroItem(mHeroIndex, false);
+            }
             binding.getRoot().setOnClickListener(view -> {
                 if (!mHero.isEmpty()) onVodClick(mHero.get(mHeroIndex));
             });
             binding.play.setOnClickListener(view -> {
                 if (!mHero.isEmpty()) onVodClick(mHero.get(mHeroIndex));
             });
-            showHeroItem(0, false);
+            // Start the auto-advance tick here (see MitaoHomeFragment: the
+            // data callback races the holder bind and lost every time).
+            startHero();
         }
 
         private void bindRow(RowHolder holder, Row row) {

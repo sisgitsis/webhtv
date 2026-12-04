@@ -518,10 +518,20 @@ public class MitaoHomeFragment extends BaseFragment {
 
         private void bindHero(HeroHolder holder) {
             Home2HeroBinding binding = holder.binding;
-            binding.pager.setAdapter(new HeroPagerAdapter());
-            binding.pager.setCurrentItem(0, false);
-            buildIndicator(binding, 0);
+            if (binding.pager.getAdapter() == null) {
+                binding.pager.setAdapter(new HeroPagerAdapter());
+                binding.pager.setCurrentItem(0, false);
+                buildIndicator(binding, 0);
+            } else {
+                // Rebind with the same pager: keep the current slide instead
+                // of yanking the carousel back to the first item.
+                buildIndicator(binding, binding.pager.getCurrentItem());
+            }
             mHeroPager = binding.pager;
+            // The auto-advance tick must start here: the data callback fires
+            // before the hero holder is bound, so starting there raced a
+            // null mHeroPager and the carousel never advanced at all.
+            startHero();
         }
 
         private void bindRow(RowHolder holder, Row row) {
