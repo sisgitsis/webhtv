@@ -1,10 +1,10 @@
 package com.fongmi.android.tv.ui.dialog;
 
+import android.app.Dialog;
 import android.graphics.Typeface;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -19,8 +19,6 @@ import com.fongmi.android.tv.databinding.DialogMitaoEpisodesBinding;
 import com.fongmi.android.tv.databinding.ItemMitaoEpCellBinding;
 import com.fongmi.android.tv.utils.ImgUtil;
 import com.fongmi.android.tv.utils.ResUtil;
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import java.util.List;
 
@@ -44,7 +42,7 @@ public class MitaoEpisodeDialog {
 
     private final FragmentActivity mActivity;
     private final DialogMitaoEpisodesBinding mBinding;
-    private final BottomSheetDialog mDialog;
+    private final Dialog mDialog;
     private final List<Episode> mEpisodes;
     private final int mCurrent;
     private final Callback mCallback;
@@ -55,6 +53,23 @@ public class MitaoEpisodeDialog {
         if (activity == null || activity.isFinishing() || episodes == null || episodes.isEmpty()) return;
         MitaoEpisodeDialog panel = new MitaoEpisodeDialog(activity, title, pic, typeName, episodes, current, callback);
         MitaoDialogs.show(panel.mDialog, activity);
+        panel.mBinding.getRoot().post(panel::capHeight);
+    }
+
+    /**
+     * Design cap: the panel is at most 74% of the screen height. The
+     * plain-Dialog recipe has no BottomSheetBehavior to enforce it, so
+     * once laid out, shrink the episode grid (it scrolls internally)
+     * by whatever the sheet overflows.
+     */
+    private void capHeight() {
+        View root = mBinding.getRoot();
+        int cap = (int) (ResUtil.getScreenHeight() * 0.74f);
+        int excess = root.getHeight() - cap;
+        if (excess <= 0) return;
+        ViewGroup.LayoutParams params = mBinding.epGrid.getLayoutParams();
+        params.height = Math.max(ResUtil.dp2px(120), mBinding.epGrid.getHeight() - excess);
+        mBinding.epGrid.setLayoutParams(params);
     }
 
     private MitaoEpisodeDialog(FragmentActivity activity, String title, String pic, String typeName, List<Episode> episodes, int current, Callback callback) {
@@ -63,7 +78,7 @@ public class MitaoEpisodeDialog {
         mCurrent = current;
         mCallback = callback;
         mBinding = DialogMitaoEpisodesBinding.inflate(LayoutInflater.from(activity));
-        mDialog = new BottomSheetDialog(activity);
+        mDialog = new Dialog(activity);
         mDialog.setContentView(mBinding.getRoot());
         mAdapter = new CellAdapter();
         init(title, pic, typeName);
@@ -86,13 +101,6 @@ public class MitaoEpisodeDialog {
         mSegStart = mCurrent < 0 ? 0 : (mCurrent / SEGMENT) * SEGMENT;
         paintSegments();
         mAdapter.submit(mSegStart);
-        mDialog.setOnShowListener(dialog -> {
-            FrameLayout sheet = mDialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
-            if (sheet == null) return;
-            BottomSheetBehavior<FrameLayout> behavior = BottomSheetBehavior.from(sheet);
-            behavior.setMaxHeight((int) (ResUtil.getScreenHeight() * 0.74f));
-            behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
-        });
     }
 
     private void selectTab(boolean intro) {

@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.dialog;
 
+import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ComponentName;
@@ -20,7 +21,6 @@ import androidx.fragment.app.FragmentActivity;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.DialogMitaoShareBinding;
 import com.fongmi.android.tv.utils.Notify;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 /**
  * MiTao share sheet (Douyin-style), shared by all players.
@@ -54,7 +54,7 @@ public class MitaoShareDialog {
         if (activity == null || activity.isFinishing()) return;
         String text = shareText(title == null ? "" : title);
         DialogMitaoShareBinding binding = DialogMitaoShareBinding.inflate(LayoutInflater.from(activity));
-        BottomSheetDialog dialog = new BottomSheetDialog(activity);
+        Dialog dialog = new Dialog(activity);
         dialog.setContentView(binding.getRoot());
 
         for (Target target : TARGETS) binding.targets.addView(targetView(activity, target, text, dialog));
@@ -69,7 +69,7 @@ public class MitaoShareDialog {
         MitaoDialogs.show(dialog, activity);
     }
 
-    private static View targetView(Context context, Target target, String text, BottomSheetDialog dialog) {
+    private static View targetView(Context context, Target target, String text, Dialog dialog) {
         LinearLayout item = new LinearLayout(context);
         item.setOrientation(LinearLayout.VERTICAL);
         item.setGravity(Gravity.CENTER);

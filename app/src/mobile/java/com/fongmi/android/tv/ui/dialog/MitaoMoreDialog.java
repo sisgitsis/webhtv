@@ -1,5 +1,6 @@
 package com.fongmi.android.tv.ui.dialog;
 
+import android.app.Dialog;
 import android.view.LayoutInflater;
 
 import androidx.fragment.app.FragmentActivity;
@@ -7,7 +8,6 @@ import androidx.fragment.app.FragmentActivity;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.DialogMitaoMoreBinding;
 import com.fongmi.android.tv.setting.PlayerSetting;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 /**
  * MiTao player "···" menu, shared by the VOD and live players.
@@ -33,7 +33,7 @@ public class MitaoMoreDialog {
     public static void show(FragmentActivity activity, Listener listener, boolean muted) {
         if (activity == null || activity.isFinishing() || listener == null) return;
         DialogMitaoMoreBinding binding = DialogMitaoMoreBinding.inflate(LayoutInflater.from(activity));
-        BottomSheetDialog dialog = new BottomSheetDialog(activity);
+        Dialog dialog = new Dialog(activity);
         dialog.setContentView(binding.getRoot());
 
         boolean[] muteState = {muted};

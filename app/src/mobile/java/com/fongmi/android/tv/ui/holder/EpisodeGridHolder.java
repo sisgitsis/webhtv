@@ -36,6 +36,7 @@ public class EpisodeGridHolder extends BaseEpisodeHolder {
     private boolean useTmdbCard;
     private boolean nativeGridExpanded;
     private boolean nativeMultiLine;
+    private int mPosition = -1;
     private Episode boundItem;
     private String fallbackStillUrl = "";
     private final int maxSingleWidth;
@@ -78,6 +79,11 @@ public class EpisodeGridHolder extends BaseEpisodeHolder {
     }
 
     @Override
+    public void setPosition(int position) {
+        this.mPosition = position;
+    }
+
+    @Override
     public void initView(Episode item) {
         updateLayout();
         // 验证 TMDB 匹配：只有文件名有有效集号且与 TMDB 集号一致时才匹配
@@ -96,7 +102,9 @@ public class EpisodeGridHolder extends BaseEpisodeHolder {
         binding.text.setActivated(item.isSelected());
         boundItem = item;
         applyNativeLayout(EpisodeAdapter.getNativeFileSize(item));
-        binding.text.setText(EpisodeAdapter.getNativeDisplayTitle(item));
+        String title = EpisodeAdapter.getNativeDisplayTitle(item);
+        if (title == null || title.trim().isEmpty()) title = mPosition >= 0 ? String.valueOf(mPosition + 1) : "";
+        binding.text.setText(title);
         // 首帧宽度为 0、或列数刚变过时估算可能失准，等布局落定后按真实宽度再纠正一次。
         // 复用后 boundItem 已经指向新 item，这里必须重新取值，不能捕获旧的 fileSize。
         binding.text.post(() -> {
@@ -104,12 +112,43 @@ public class EpisodeGridHolder extends BaseEpisodeHolder {
             applyNativeLayout(EpisodeAdapter.getNativeFileSize(boundItem));
             // applyNativeLayout 会重置 ellipsize，之后必须补回聚焦/选中态的跑马灯
             setNativeActive(binding.text.hasFocus() || binding.text.isActivated());
+            applyMitaoCellText();
         });
         setNativeActive(binding.text.hasFocus() || item.isSelected());
+        applyMitaoCellText();
         binding.text.setOnFocusChangeListener((view, hasFocus) -> setNativeActive(hasFocus || binding.text.isActivated()));
         binding.text.setOnClickListener(v -> listener.onItemClick(item));
         EpisodeAdapter.bindNativeTitlePopup(binding.getRoot(), item);
         EpisodeAdapter.bindNativeTitlePopup(binding.text, item);
+    }
+
+    /**
+     * MiTao: the design episode cell is a plain square with the label
+     * centered. Upstream's native text layout reserves room for a
+     * file-size badge the design does not have — on narrow grid cells
+     * its 96dp side padding pushes the label out of the cell entirely —
+     * and it flips the label between marquee/START truncation states.
+     * On ka's phone every unselected cell of a series grid rendered
+     * blank (2026-12-04, twice). Pin the design presentation after
+     * upstream's layout pass, and again after the post-bind recheck,
+     * which reapplies upstream's layout.
+     */
+    private void applyMitaoCellText() {
+        binding.nativeFileSize.setVisibility(View.GONE);
+        binding.text.setPadding(horizontalPadding, 0, horizontalPadding, 0);
+        binding.text.setMinHeight(0);
+        binding.text.setSingleLine(true);
+        binding.text.setMaxLines(1);
+        binding.text.setHorizontallyScrolling(false);
+        binding.text.setEllipsize(TextUtils.TruncateAt.END);
+        binding.text.setGravity(Gravity.CENTER);
+        int square = squareCellHeight();
+        ViewGroup.LayoutParams params = binding.text.getLayoutParams();
+        int height = square > 0 ? square : ResUtil.dp2px(40);
+        if (params.height != height) {
+            params.height = height;
+            binding.text.setLayoutParams(params);
+        }
     }
 
     private void bindCard(Episode item, TmdbEpisode episode) {

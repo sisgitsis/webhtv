@@ -22,5 +22,8 @@ public abstract class BaseEpisodeHolder extends RecyclerView.ViewHolder {
     public void setNativeGridExpanded(boolean nativeGridExpanded) {
     }
 
+    public void setPosition(int position) {
+    }
+
     public abstract void initView(Episode item);
 }

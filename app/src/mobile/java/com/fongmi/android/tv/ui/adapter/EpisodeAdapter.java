@@ -397,6 +397,7 @@ public class EpisodeAdapter extends RecyclerView.Adapter<BaseEpisodeHolder> {
         holder.setUseTmdbCard(useTmdbCard);
         holder.setFallbackStillUrl(fallbackStillUrl);
         holder.setNativeGridExpanded(nativeGridExpanded);
+        holder.setPosition(position);
         holder.initView(mItems.get(position));
     }
 

@@ -6277,7 +6277,10 @@ private final Task.Scope mPersonalRecommendationTasks = new Task.Scope(Task.reco
             mBinding.control.mitaoFsSpeed.setText(mBinding.control.action.speed.getText());
         }
         mBinding.control.mitaoFsPlay.setVisibility(mitaoFs ? View.VISIBLE : View.GONE);
-        mBinding.control.mitaoFsTime.setVisibility(mitaoFs ? View.VISIBLE : View.GONE);
+        // The seek view already draws its own position/duration labels;
+        // showing mitaoFsTime as well printed the time twice in the
+        // fullscreen bar (ka's phone, 2026-12-04), so it stays hidden.
+        mBinding.control.mitaoFsTime.setVisibility(View.GONE);
         mBinding.control.mitaoFsSpeed.setVisibility(mitaoFs ? View.VISIBLE : View.GONE);
         mBinding.control.mitaoFsEpisodes.setVisibility(mitaoFs ? View.VISIBLE : View.GONE);
         syncShortDramaControlLayout(shortDrama);

@@ -129,6 +129,11 @@
         <item name="android:windowExitAnimation">@anim/mitao_lp_exit</item>
     </style>
 
+    <style name="MitaoSheetAnimation">
+        <item name="android:windowEnterAnimation">@anim/mitao_sheet_enter</item>
+        <item name="android:windowExitAnimation">@anim/mitao_sheet_exit</item>
+    </style>
+
     <!-- MiTao episode panel: small poster with 8dp corners. -->
     <style name="ShapeAppearance.WebHTV.MitaoPoster8" parent="">
         <item name="cornerFamily">rounded</item>
